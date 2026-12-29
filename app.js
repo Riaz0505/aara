@@ -172,15 +172,17 @@ let lookIdx = 0;
     const photo = $(".look-photo"); photo.classList.remove("zoom"); photo.style.transformOrigin = "50% 50%";
     $("#lookImg").src = L.img; $("#lookName").textContent = L.name; $("#lookMeta").textContent = L.meta;
     const ul = $("#lookPieces"); ul.innerHTML = "";
+    const PIMG = { "Saree":"assets/repo-crops/piece-saree.jpg", "Blouse":"assets/repo-crops/piece-blouse.jpg", "Choker":"assets/repo-crops/piece-choker.jpg", "Earrings":"assets/repo-crops/piece-jhumka.jpg", "Bangles":"assets/repo-crops/piece-bangles.jpg", "Belt":"assets/repo-crops/piece-belt.jpg" };
     L.pieces.forEach(([name, price, focal]) => {
       const li = document.createElement("li"); li.tabIndex = 0;
-      li.innerHTML = `<span>${name}</span><b>${inr(price)}</b>`;
+      li.innerHTML = `<img src="${PIMG[name]||''}" alt="${name}" loading="lazy"><span class="piece-meta"><span>${name}</span><b>${inr(price)}</b></span><span class="piece-plus" aria-hidden="true">+</span>`;
       const zoom = on => { photo.classList.toggle("zoom", on); photo.style.transformOrigin = focal; li.classList.toggle("active", on); };
       li.onmouseenter = () => zoom(true); li.onmouseleave = () => zoom(false);
       li.onfocus = () => zoom(true); li.onblur = () => zoom(false);
       li.onclick = () => addToBag(`${L.name.split(" look")[0]} ${name}`, price, L.meta);
       ul.appendChild(li);
     });
+    { const tot = L.pieces.reduce((a,p2) => a + p2[1], 0); $("#lookTotal").textContent = inr(Math.round(tot * 0.9)); $("#lookStrike").textContent = inr(tot); }
     $$("button", dots).forEach((b,j) => b.classList.toggle("active", j === lookIdx));
     $$("#lookLineup button").forEach((b,j) => b.classList.toggle("active", j === lookIdx));
   }
@@ -202,8 +204,8 @@ let lookIdx = 0;
 
 /* ---------- endless saree / muse (prompt 9 / pseudocode 12) ---------- */
 const MUSE = [
-  ["Wine-red temple weave","optimized/bride.jpg",32400],["Magenta shot silk","optimized/hero-woman.jpg",29800],
-  ["Marigold festive drape","optimized/mood-woman.jpg",27500],["Peacock teal weave","optimized/look-teal.jpg",28900],
+  ["Wine Georgette Flight","assets/repo-crops/muse-2.jpg",34800],["Gold Temple Muse","assets/repo-crops/muse-1.jpg",31200],
+  ["Scarlet Drape Muse","assets/repo-crops/muse-3.jpg",32900],["Peacock teal weave","optimized/look-teal.jpg",28900],
   ["Hanging temple silks","optimized/silk-hanging.jpg",31200],["Pink zari pallu","optimized/hero-woman.jpg",30100],
   ["Garden gold saree","optimized/mood-woman.jpg",28400],["Bridal marigold arch","optimized/bride.jpg",38700],
   ["Teal border close-up","optimized/look-teal.jpg",29300],["Violet temple border","optimized/silk-hanging.jpg",30600],
@@ -240,9 +242,9 @@ const MUSE = [
 
 /* ---------- forever saree (prompt 10 / pseudocode 13) ---------- */
 const SAREES = [
-  { name:"Ponni Kanjivaram", kind:"Tissue", colour:"Orange", price:24800, img:"optimized/silk-hanging.jpg", pos:"50% 30%" },
-  { name:"Magenta Shot Silk", kind:"Kanjivaram", colour:"Magenta", price:29800, img:"optimized/hero-woman.jpg", pos:"50% 20%" },
-  { name:"Pachai Pattu", kind:"Kanjivaram", colour:"Green", price:27400, img:"optimized/look-teal.jpg", pos:"50% 25%" },
+  { name:"Sandhanam Organza", kind:"Tissue", colour:"Ivory", price:15900, img:"assets/repo-crops/forever-1.jpg", pos:"50% 40%" },
+  { name:"Maalai Marigold Linen", kind:"Cotton", colour:"Orange", price:8900, img:"assets/repo-crops/forever-2.jpg", pos:"50% 35%" },
+  { name:"Arakku Temple Silk", kind:"Kanjivaram", colour:"Red", price:28400, img:"assets/repo-crops/forever-3.jpg", pos:"50% 35%" },
   { name:"Marigold Festive", kind:"Kanjivaram", colour:"Gold", price:26900, img:"optimized/mood-woman.jpg", pos:"50% 30%" },
   { name:"Arakku Nischayam", kind:"Bridal", colour:"Red", price:38700, img:"optimized/bride.jpg", pos:"50% 25%" },
   { name:"Sindoor Bridal Silk", kind:"Bridal", colour:"Red", price:41200, img:"optimized/bride.jpg", pos:"42% 35%" },
@@ -311,7 +313,7 @@ function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind)
     $("#sareeEmpty").hidden = list.length > 0;
     const grid = $("#sareeGrid"); grid.innerHTML = "";
     list.forEach(s => {
-      const card = document.createElement("article"); card.className = "saree-card";
+      const card = document.createElement("article"); card.className = "saree-card colour-" + s.colour.toLowerCase();
       card.innerHTML = `<div class="img-wrap"><img src="${s.img}" alt="${s.name} saree" loading="lazy" style="object-position:${s.pos}"><span class="kind">${s.kind.toUpperCase()}</span></div>
         <div class="saree-body"><h3>${s.name}</h3>
         <div class="saree-meta"><span>${s.colour} · ${s.kind}</span><b>${inr(s.price)}</b></div>
@@ -360,11 +362,12 @@ let rackCurrent = null, rackSize = null, rackSide = "front";
     b.onclick = () => { $$(".chip", rf).forEach(c => c.classList.remove("active")); b.classList.add("active"); render(t); };
     rf.appendChild(b);
   });
+  const RACK_CROPS = ["assets/repo-crops/rack-1.jpg","assets/repo-crops/rack-2.jpg","assets/repo-crops/rack-3.jpg","assets/repo-crops/rack-4.jpg","assets/repo-crops/rack-5.jpg","assets/repo-crops/rack-6.jpg","assets/repo-crops/rack-7.jpg","assets/repo-crops/rack-8.jpg"];
   function render(type = "All"){
     rail.innerHTML = "";
     RACK.filter(r => type === "All" || r.type === type).forEach((r, idx) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "rack-item";
-      b.innerHTML = `<span class="hanger"></span><span class="garment" style="display:block;background:linear-gradient(115deg,${r.c[0]},${r.c[1]});animation-delay:${idx * -0.7}s"><img src="${r.img}" alt="" loading="lazy"><span class="gband"></span></span><span class="rack-name" style="display:block">${r.name}</span><span class="rack-price">${inr(r.price)}</span>`;
+      b.innerHTML = `<span class="hanger"></span><span class="garment" style="display:block;background:linear-gradient(115deg,${r.c[0]},${r.c[1]});animation-delay:${idx * -0.7}s"><img src="${RACK_CROPS[idx % RACK_CROPS.length]}" alt="${r.name} folded silk on a hanger" loading="lazy"><span class="gband"></span></span><span class="rack-name" style="display:block">${r.name}</span><span class="rack-price">${inr(r.price)}</span>`;
       b.onclick = () => openRack(r);
       rail.appendChild(b);
     });

@@ -105,6 +105,28 @@ Videos generate panna method: AI still → PIL Ken Burns frames (144 frames,
 6s @24fps) → ffmpeg libx264 MP4 + synthesized WAV music → AAC mux.
 Inha environment-la system ffmpeg illadhadhala `imageio-ffmpeg` pip package use pannen.
 
+## V5 exact redesign from repo screenshots (user: "take maari tha venu, repo images-um use paniko")
+
+Instagram reel link (DhVaPzovzcR) enakku login-wall illama open aagala.
+Adhaan repo-oda 16 screenshots-ayum full-a paathu, adha exact-a follow pannen.
+User permission-oda repo screenshot crops use panninen (`assets/repo-crops/`):
+
+- **Opening:** maroon plaque + serif ARUVI, silk wave crop (02) pinnadi.
+- **Try the Look:** lineup naduvula, valadhu **product-photo pieces**
+  (folded saree, blouse, choker, jhumka, bangles, belt — crops from 04/05),
+  total struck-through price + "Six pieces, 10% less".
+- **Muse:** "One endless saree." heading, red silk wave track, panels
+  cropped from 06, caption right side.
+- **Forever Saree:** tilted cards, colour-band bottoms, mandala halo,
+  first 3 cards cropped from 07 (Sandhanam / Maalai Marigold / Arakku).
+- **Rack:** wooden-hanger folded silks cropped from 08 (women photos illa),
+  filter pill bar below rail, heading top-right.
+- **Loom:** "Three silks, one weave." — choices left, wooden-frame loom right,
+  round silk balls like screenshot 12.
+- **Footer:** giant gold serif ARUVI on maroon silk, subscribe first column,
+  gold border line (14).
+- Hero video edges mask-fade into the silk on desktop (no hard rectangle).
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok

@@ -6,8 +6,8 @@
 <title>ARUVI — Silk for the woven divine | Demo saree house</title>
 <meta name="description" content="A one-page heritage silk saree website where everything behaves like cloth. Built as a working version following the prompts in alagappan567/aruvi-saree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238e1b2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e2b65c' font-family='Arial' font-weight='900'>A</text></svg>">
 </head>
 <body>
@@ -122,6 +122,7 @@
       <h3 id="lookName">Magenta Shot Silk look</h3>
       <p class="muted" id="lookMeta">Kanjivaram · Temple zari border</p>
       <ul class="pieces" id="lookPieces"></ul>
+      <p class="look-total"><b id="lookTotal"></b> <s id="lookStrike"></s><span> · Six pieces, 10% less</span></p>
       <button class="pill pill-red big" id="lookAddAll" type="button">Add full look to bag <span>-10%</span></button>
       <p class="fine">All six pieces together, priced in one place.</p>
     </div>
@@ -132,8 +133,8 @@
 <section id="muse" class="section dark theatre">
   <div class="section-head light">
     <div>
-      <p class="eyebrow eyebrow-light">— One endless saree</p>
-      <h2>The <span class="shine">Muse.</span></h2>
+      <p class="eyebrow eyebrow-light">— The Muse</p>
+      <h2>One endless<br><span class="shine">saree.</span></h2>
     </div>
     <p class="head-note">One saree runs through a dark theatre.<br>Drag it along — it never ends.</p>
   </div>
@@ -175,7 +176,7 @@
 
 <!-- 11. The Rack (prompt 11) -->
 <section id="rack" class="section white">
-  <div class="section-head">
+  <div class="section-head rack-head">
     <div>
       <p class="eyebrow">— On wooden hangers</p>
       <h2>Every silk, <span class="shine">on the rail.</span></h2>
@@ -238,7 +239,7 @@
   <div class="section-head">
     <div>
       <p class="eyebrow">— Handwoven, one saree at a time</p>
-      <h2>Weave <span class="shine">your own.</span></h2>
+      <h2>Three silks,<br><span class="shine">one weave.</span></h2>
     </div>
     <p class="head-note">Pick three silks — border, body, pallu —<br>and watch the cloth remember each row.</p>
   </div>
@@ -280,7 +281,7 @@
       <div><h4>Shop</h4><a href="#sarees">All sarees</a><a href="#rack">The Rack</a><a href="#bridal">Bridal</a><a href="#loom">The Loom</a></div>
       <div><h4>Visit</h4><p>Temple loom lane<br>Kanchipuram, Tamil Nadu</p><p>Open Tue–Sun · 10–7</p></div>
       <div><h4>House notes</h4><a href="#moods">Six moods</a><a href="#look">Try the look</a><a href="#reels">Films</a></div>
-      <form id="newsForm"><h4>Letter from the loom</h4>
+      <form id="newsForm"><h4>Woven with heritage.<br>Draped for today.</h4>
         <label class="visually-hidden" for="newsEmail">Email</label>
         <input id="newsEmail" type="email" required placeholder="you@example.com">
         <button class="pill pill-white" type="submit">Join →</button>
@@ -401,6 +402,6 @@
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
