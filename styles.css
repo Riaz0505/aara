@@ -421,3 +421,18 @@ h3{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800}
   .mood{flex:0 0 232px !important;scroll-snap-align:center}
   .mood-arch{height:390px !important;aspect-ratio:auto}
 }
+
+/* ===== V4: design fixes from user screenshots ===== */
+/* hero headline never overlaps in narrow preview panes */
+@media (max-width:1200px){
+  .hero-headline{display:block !important;text-align:center}
+  .hero-headline .hw{display:block !important;text-align:center !important;font-size:clamp(3rem,9vw,4.6rem);line-height:1}
+  .hero-photo video{object-position:center 18%}
+}
+/* mood arches fit the screen instead of fixed 540px */
+.mood-arch{height:clamp(340px,54vh,540px) !important}
+/* rack: photos clearly visible, labels aligned */
+.garment::before{opacity:.32}
+.garment img{object-position:center 22%}
+.rack-name{font-size:.95rem;min-height:2.5em;display:flex;align-items:flex-start;justify-content:center}
+.bridal-photo video{object-position:center 22%}
