@@ -7,10 +7,11 @@
 <meta name="description" content="A one-page heritage silk saree website where everything behaves like cloth. Built as a working version following the prompts in alagappan567/aruvi-saree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238e1b2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e2b65c' font-family='Arial' font-weight='900'>A</text></svg>">
 </head>
 <body>
+<script>try{if(new URLSearchParams(location.search).get('embed'))document.body.classList.add('embed-mode')}catch(e){}</script>
 
 <!-- 4. Opening: stitched logo (prompt 4) -->
 <div id="opening" aria-hidden="true">
@@ -83,6 +84,40 @@
     </div>
   </div>
   <div class="zari-border" aria-hidden="true"></div>
+</section>
+
+<!-- Devices showcase: live site inside Desktop + Mobile frames (like the GIF) -->
+<section id="devices" class="devices" aria-label="ARUVI website on desktop and mobile">
+  <div class="device-chips" aria-hidden="true">
+    <span>Silk Sarees</span><span>Try the Look</span><span>Reels</span><span>Bridal</span>
+    <span class="handle">@arivi · kanchipuram</span>
+  </div>
+  <div class="device-pill"><i></i>DESKTOP + MOBILE <small>BUILD</small></div>
+
+  <div class="desktop-frame">
+    <div class="browser-bar"><span></span><span></span><span></span><em>ARUVI — Silk for the woven divine</em></div>
+    <iframe id="frameDesktop" title="ARUVI website shown on a desktop screen" loading="lazy"></iframe>
+    <span class="frame-skip">Skip</span>
+  </div>
+
+  <div class="device-row">
+    <div class="side-note left"><small>Next level</small><h3>Silk Sarees</h3><p>+ smooth ecommerce</p></div>
+    <div class="phone-frame">
+      <iframe id="frameMobile" title="ARUVI website shown on a mobile phone" loading="lazy"></iframe>
+      <span class="frame-notch" aria-hidden="true"></span>
+      <span class="frame-skip">Skip</span>
+    </div>
+    <div class="side-note right"><small>I also build</small><h3>Reels + Films</h3><p>+ bridal &amp; loom</p></div>
+  </div>
+
+  <div class="comment-sticker" aria-hidden="true">
+    <span class="sticker-fire">🔥 😊</span>
+    <b>◎ COMMENT</b>
+    <span class="sticker-word">“ARUVI”</span>
+    <small>for the shop link</small>
+  </div>
+
+  <p class="device-foot">© 2026 ARUVI, Kanchipuram. Estd 1952. Demo brand. <span>Silk Sarees &nbsp;|&nbsp; Desktop + Mobile</span> <a class="promo-link" href="assets/showcase/aruvi-desktop-mobile.gif" target="_blank" rel="noreferrer">▶ Promo GIF</a> <a class="promo-link" href="assets/showcase/aruvi-desktop-mobile.mp4" target="_blank" rel="noreferrer">▶ Promo MP4</a></p>
 </section>
 
 <div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbonTrack"></div></div>
@@ -402,6 +437,6 @@
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -127,6 +127,22 @@ User permission-oda repo screenshot crops use panninen (`assets/repo-crops/`):
   gold border line (14).
 - Hero video edges mask-fade into the silk on desktop (no hard rectangle).
 
+## V6 Desktop + Mobile frames (user sent GIF of genz template — "PC la and mobile la epadi theriyuthunu paruh, ulla website antha mari venu")
+
+GIF frames extract panni paathen: grey poster, mela Desktop frame, keezha
+Mobile frame — rendu-layum ARUVI opening (thread → logo plaque → red silk →
+hero) sync-a play aagudhu.
+
+- **Website-laye `#devices` showcase section:** Desktop browser frame +
+  Mobile phone frame. Rendu-layum **actual site live iframe**-a load aagum
+  (`?embed=desktop` / `?embed=mobile` mode — hero mattum,poora site
+  responsive-a andha frame size-kku). Ipdiye PC/mobile rendu-layum epdi
+  theriyum nu onne screen-la compare panna mudiyum.
+- **Promo GIF + MP4 generate pannen** (`assets/showcase/`): andha template
+  maariye grey poster, chips, DESKTOP + MOBILE pill, comment sticker —
+  thread → ARUVI plaque → silk → hero, Desktop + Mobile frames sync-a.
+  MP4-la generated music track-um irukku.
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok
