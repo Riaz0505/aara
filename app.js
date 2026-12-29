@@ -7,6 +7,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- toast + bag + wishlist ---------- */
 let toastTimer;
+function clothOpen(el){ if(!el) return; el.classList.remove("cloth-play"); void el.offsetWidth; el.classList.add("cloth-play"); }
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
@@ -105,6 +106,7 @@ let heroIdx = 0, heroTouched = false;
     heroIdx = i; const s = SILKS[i], hero = $("#home");
     const roll = $("#heroRoll"); roll.classList.remove("go"); void roll.offsetWidth; roll.classList.add("go");
     hero.style.setProperty("--s1", s.c[0]); hero.style.setProperty("--s2", s.c[1]); hero.style.setProperty("--s3", s.c[2]);
+    { const bg=$("#heroSilkBg"); const filt=["hue-rotate(0deg)","hue-rotate(35deg) saturate(1.25)","hue-rotate(-35deg) sepia(.35) saturate(2.4)","hue-rotate(115deg)","hue-rotate(-50deg) saturate(1.35) brightness(.85)","hue-rotate(85deg)","hue-rotate(-28deg) sepia(.55) saturate(2.2)","sepia(.65) saturate(1.7)"]; if(bg) bg.style.filter=filt[i]||""; }
     setTimeout(() => { const hv = $("#heroImg"); const vids = ["assets/videos/reel-01-magenta.mp4","assets/videos/reel-01-magenta.mp4","assets/videos/reel-05-marigold.mp4","assets/videos/reel-03-teal.mp4","assets/videos/bride.mp4","assets/videos/reel-03-teal.mp4","assets/videos/reel-05-marigold.mp4","assets/videos/reel-04-violet.mp4"]; if (hv.tagName === "VIDEO") { hv.poster = s.img; hv.src = vids[i]; hv.play().catch(()=>{}); } else hv.src = s.img; }, 380);
     $("#heroName").textContent = $("#heroCaption").textContent = s.name;
     $("#heroDesc").textContent = s.desc; $("#heroPrice").textContent = inr(s.price);
@@ -127,12 +129,12 @@ let heroIdx = 0, heroTouched = false;
 
 /* ---------- six moods (prompt 7 / pseudocode 9) ---------- */
 const MOODS = [
-  { name:"Wedding Edit", line:"Deep red, muhurtham morning", img:"optimized/bride.jpg", c:["#b91c1c","#7f1d1d"], href:"#bridal" },
-  { name:"Kanchipuram Icons", line:"Peacock teal, temple gold", img:"optimized/look-teal.jpg", c:["#0f766e","#115e59"], href:"#sarees" },
-  { name:"Banarasi Heirlooms", line:"Violet brocade, heirloom zari", img:"optimized/hero-woman.jpg", c:["#7c3aed","#581c87"], href:"#sarees" },
-  { name:"Festive Radiance", line:"Marigold, lamplight, laughter", img:"optimized/mood-woman.jpg", c:["#d97706","#b45309"], href:"#look", open:true },
-  { name:"Zari Signatures", line:"Emerald, signed in gold", img:"optimized/look-teal.jpg", c:["#16a34a","#14532d"], href:"#rack" },
-  { name:"Bridal Élan", line:"Crimson silk, bridal air", img:"optimized/bride.jpg", c:["#be123c","#881337"], href:"#bridal" },
+  { name:"Wedding Edit", line:"Deep red, muhurtham morning", img:"optimized/bride.jpg", c:["#b91c1c","#7f1d1d"], silk:"assets/silk/curtain-1.jpg", href:"#bridal" },
+  { name:"Kanchipuram Icons", line:"Peacock teal, temple gold", img:"optimized/look-teal.jpg", c:["#0f766e","#115e59"], silk:"assets/silk/curtain-2.jpg", href:"#sarees" },
+  { name:"Banarasi Heirlooms", line:"Violet brocade, heirloom zari", img:"optimized/hero-woman.jpg", c:["#7c3aed","#581c87"], silk:"assets/silk/curtain-3.jpg", href:"#sarees" },
+  { name:"Festive Radiance", line:"Marigold, lamplight, laughter", img:"optimized/mood-woman.jpg", c:["#d97706","#b45309"], silk:"assets/silk/curtain-4.jpg", href:"#look", open:true },
+  { name:"Zari Signatures", line:"Emerald, signed in gold", img:"optimized/look-teal.jpg", c:["#16a34a","#14532d"], silk:"assets/silk/curtain-5.jpg", href:"#rack" },
+  { name:"Bridal Élan", line:"Crimson silk, bridal air", img:"optimized/bride.jpg", c:["#be123c","#881337"], silk:"assets/silk/curtain-6.jpg", href:"#bridal" },
 ];
 (function moods(){
   const grid = $("#moodsGrid");
@@ -142,7 +144,7 @@ const MOODS = [
     const d = document.createElement("div"); d.className = "mood" + (m.open ? " open" : "");
     d.innerHTML = `<div class="mood-arch" role="button" tabindex="0" aria-label="${m.name} curtain">
         <div class="mood-behind"><video muted loop playsinline preload="metadata" poster="${m.img}" src="${MOOD_VID[m.img]||''}" aria-label="Woman wearing ${m.line}"></video><div class="mood-caption">${m.line}</div></div>
-        <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left"></div><div class="curtain-half right"></div></div>
+        <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left" style="background-image:url('${m.silk}');background-position:left center"></div><div class="curtain-half right" style="background-image:url('${m.silk}');background-position:right center"></div></div>
       </div><a class="step-inside" href="${m.href}">Step inside →</a><p class="mood-label">${m.name}</p>`;
     const arch = d.querySelector(".mood-arch");
     const toggle = () => { $$(".mood").forEach(x => x !== d && x.classList.remove("open")); d.classList.toggle("open"); syncMoodVideos(); };
@@ -393,7 +395,7 @@ let rackCurrent = null, rackSize = null, rackSide = "front";
       b.onclick = () => { rackSize = sz; $$(".size-btn", host).forEach(x => x.classList.toggle("active", x === b)); };
       host.appendChild(b);
     });
-    $("#rackModal").hidden = false;
+    $("#rackModal").hidden = false; clothOpen($("#rackModal .modal-card"));
   }
   function setSide(side){
     rackSide = side;
@@ -465,7 +467,7 @@ function openPlayer(i){
   { const pv = $("#playerImg"); pv.poster = r.img; pv.src = r.film; pv.muted = !playerSoundOn; pv.play().catch(()=>{}); }
   $("#playerTag").textContent = "● " + r.tag + " · " + r.kind;
   $("#playerTitle").textContent = r.title; $("#playerMeta").textContent = r.meta;
-  p.hidden = false; document.body.style.overflow = "hidden";
+  p.hidden = false; document.body.style.overflow = "hidden"; clothOpen(p.querySelector(".player-frame"));
   playerOn = true; $("#playerPlay").textContent = "❚❚ Pause film";
   let pct = 0; clearInterval(playerTimer);
   playerTimer = setInterval(() => { if (!playerOn) return; pct = (pct + 1) % 101; $("#playerBarFill").style.width = pct + "%"; }, 120);
@@ -621,7 +623,7 @@ function openQuick(s){
   });
   $("#quickWish").textContent = wishlist.has(s.name) ? "♥" : "♡";
   renderQuick();
-  $("#quickModal").hidden = false;
+  $("#quickModal").hidden = false; clothOpen($("#quickModal .modal-card"));
 }
 $("#quickClose").onclick = () => $("#quickModal").hidden = true;
 $("#quickModal").addEventListener("click", e => { if (e.target.id === "quickModal") $("#quickModal").hidden = true; });
@@ -637,7 +639,7 @@ function openCheckout(){
   $("#coShip").textContent = ship === 0 ? "Free" : inr(ship);
   $("#coTotal").textContent = inr(tot + ship);
   $("#checkoutForm").hidden = false; $("#orderSuccess").hidden = true;
-  $("#checkoutModal").hidden = false;
+  $("#checkoutModal").hidden = false; clothOpen($("#checkoutModal .modal-card"));
 }
 $("#checkoutClose").onclick = () => $("#checkoutModal").hidden = true;
 $("#checkoutModal").addEventListener("click", e => { if (e.target.id === "checkoutModal") $("#checkoutModal").hidden = true; });

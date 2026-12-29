@@ -143,6 +143,27 @@ hero) sync-a play aagudhu.
   thread → ARUVI plaque → silk → hero, Desktop + Mobile frames sync-a.
   MP4-la generated music track-um irukku.
 
+## V7 real original silk everywhere (user: "ellathukkum original silk vei, diagram maari irukku, silk move aganum, touch panna real cloth maari open aaganum")
+
+- **Hero background:** CSS gradient diagram removed — real magenta-violet
+  shot-silk texture video (`assets/videos/hero-silk.mp4`, generated in-workspace
+  from an AI silk texture, panning folds) now fills the hero and **moves**.
+  Swatch change hue-shifts the silk video to match the chosen silk.
+- **Six Moods curtains:** gradient folds replaced with **real silk curtain
+  photos** cropped from repo screenshot 03 (one per mood). Open aana
+  cloth gathers (scaleX) + gentle sway.
+- **Muse:** track background = real red silk wave crop from 06, slow pan.
+- **Footer:** real silk wave under maroon tint, slow pan.
+- **Bridal:** temple bride photo background under dark overlay.
+- **Loom section:** gold-wave silk crop under warm overlay.
+- **Touch-open screens (Rack modal, Quick view, Checkout, Reel player):**
+  real red silk cloth panels **part like a curtain** on open
+  (`.cloth-panels`, silk-red-wave crop), then reveal the content.
+
+Note (V6 correction): Desktop+Mobile frames display section was removed
+per user — website only, opening animation inside the site kept.
+Promo GIF/MP4 remain as repo assets only, not shown on the site.
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok

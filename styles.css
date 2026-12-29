@@ -509,3 +509,31 @@ h3{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800}
 .footer-links{max-width:none;margin:2.6rem 0 2rem}
 .footer-links form{order:-1}
 .footer-fine{text-align:right;border-top:3px solid #b8862f;padding-top:1rem}
+
+/* ===== V7: REAL original silk everywhere + cloth opening on touch ===== */
+/* hero: moving real-silk video background (hue follows the chosen silk) */
+.hero-silk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:filter 1s ease}
+.hero::before{z-index:1}
+/* mood curtains: real silk photos, gather + gentle sway when open */
+.mood-curtain .curtain-half{background-size:cover !important}
+.mood.open .curtain-half.left{animation:curtainSwayL 2.4s ease-in-out infinite alternate}
+.mood.open .curtain-half.right{animation:curtainSwayR 2.4s ease-in-out infinite alternate}
+@keyframes curtainSwayL{from{transform:translateX(-72%) scaleX(.72) rotate(-.6deg)}to{transform:translateX(-72%) scaleX(.72) rotate(.8deg) translateY(3px)}}
+@keyframes curtainSwayR{from{transform:translateX(72%) scaleX(.72) rotate(.6deg)}to{transform:translateX(72%) scaleX(.72) rotate(-.8deg) translateY(3px)}}
+/* muse + footer + bridal + loom: real silk/photo backgrounds, slow pan */
+.muse-track-wrap{background-image:url("assets/silk/silk-red-wave.jpg");background-size:135% auto;animation:silkPan 16s ease-in-out infinite alternate}
+@keyframes silkPan{from{background-position:0% 42%}to{background-position:100% 42%}}
+.footer{background-image:linear-gradient(rgba(84,12,28,.88),rgba(60,8,20,.94)),url("assets/silk/silk-red-wave.jpg");background-size:cover,cover;animation:silkPan 22s ease-in-out infinite alternate}
+.bridal{background-image:linear-gradient(rgba(18,11,7,.84),rgba(18,11,7,.9)),url("optimized/bride.jpg");background-size:cover;background-position:center}
+.loom-section{background-image:linear-gradient(rgba(251,246,238,.93),rgba(251,246,238,.93)),url("assets/silk/silk-gold-wave.jpg");background-size:auto,cover;background-position:center}
+/* touch-open screens: real silk cloth parts like a curtain (modals + player) */
+.cloth-panels{position:absolute;inset:0;z-index:60;display:flex;pointer-events:none;overflow:hidden}
+.cloth-panels span{flex:1;background-image:url("assets/silk/silk-red-wave.jpg");background-size:200% 100%;background-repeat:no-repeat}
+.cloth-panels .cp-l{background-position:left center}
+.cloth-panels .cp-r{background-position:right center}
+.cloth-play .cp-l{animation:partL .85s cubic-bezier(.75,0,.2,1) .05s forwards}
+.cloth-play .cp-r{animation:partR .85s cubic-bezier(.75,0,.2,1) .05s forwards}
+@keyframes partL{to{transform:translateX(-104%)}}
+@keyframes partR{to{transform:translateX(104%)}}
+.cloth-play .cloth-panels{animation:clothGone .18s .95s forwards}
+@keyframes clothGone{to{opacity:0;visibility:hidden}}

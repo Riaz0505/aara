@@ -7,7 +7,7 @@
 <meta name="description" content="A one-page heritage silk saree website where everything behaves like cloth. Built as a working version following the prompts in alagappan567/aruvi-saree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238e1b2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e2b65c' font-family='Arial' font-weight='900'>A</text></svg>">
 </head>
 <body>
@@ -50,6 +50,7 @@
 <main>
 <!-- 6. Hero: a hanging silk (prompt 6) -->
 <section id="home" class="hero silk-bg" style="--s1:#a1126d;--s2:#6d1bb0;--s3:#3b0f6e">
+  <video id="heroSilkBg" class="hero-silk-bg" autoplay muted loop playsinline preload="auto" poster="assets/silk/silk-magenta-texture.jpg" src="assets/videos/hero-silk.mp4" aria-hidden="true"></video>
   <div class="hero-fold" aria-hidden="true"></div>
   <div class="hero-roll" id="heroRoll" aria-hidden="true"></div>
   <div class="hero-inner">
@@ -298,6 +299,7 @@
   <figure class="player-frame">
     <!-- Generated motion film: animated WebP created from AI stills -->
     <video id="playerImg" autoplay loop playsinline controls src="" aria-label="Playing generated saree film"></video>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
     <figcaption>
       <span class="reel-tag" id="playerTag">REEL 01</span>
       <h3 id="playerTitle">Magenta Shot</h3>
@@ -317,7 +319,8 @@
 <!-- 11b. Rack detail modal -->
 <div id="rackModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Garment detail">
   <div class="modal-card">
-    <button class="circle-btn dark modal-close" id="rackClose" type="button" aria-label="Close garment detail">✕</button>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+        <button class="circle-btn dark modal-close" id="rackClose" type="button" aria-label="Close garment detail">✕</button>
     <figure class="modal-media arch-frame"><img id="rackImg" src="" alt="Selected garment"></figure>
     <div class="modal-info">
       <h3 id="rackName">Saree</h3>
@@ -338,7 +341,8 @@
 <!-- Ecommerce: quick view -->
 <div id="quickModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Saree quick view">
   <div class="modal-card quick-card">
-    <button class="circle-btn dark modal-close" id="quickClose" type="button" aria-label="Close quick view">✕</button>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+        <button class="circle-btn dark modal-close" id="quickClose" type="button" aria-label="Close quick view">✕</button>
     <figure class="modal-media arch-frame"><img id="quickImg" src="" alt="Selected saree"></figure>
     <div class="modal-info">
       <p class="eyebrow" id="quickKind">Kanjivaram</p>
@@ -364,7 +368,8 @@
 <!-- Ecommerce: checkout -->
 <div id="checkoutModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Checkout">
   <div class="modal-card checkout-card">
-    <button class="circle-btn dark modal-close" id="checkoutClose" type="button" aria-label="Close checkout">✕</button>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+        <button class="circle-btn dark modal-close" id="checkoutClose" type="button" aria-label="Close checkout">✕</button>
     <form id="checkoutForm" class="checkout-form">
       <h3>Checkout</h3>
       <p class="muted">Demo checkout — oru real payment-um nadakadhu.</p>
@@ -402,6 +407,6 @@
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
