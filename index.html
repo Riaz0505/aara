@@ -7,7 +7,7 @@
 <meta name="description" content="A one-page heritage silk saree website where everything behaves like cloth. Built as a working version following the prompts in alagappan567/aruvi-saree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238e1b2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e2b65c' font-family='Arial' font-weight='900'>A</text></svg>">
 </head>
 <body>
@@ -299,7 +299,7 @@
   <figure class="player-frame">
     <!-- Generated motion film: animated WebP created from AI stills -->
     <video id="playerImg" autoplay loop playsinline controls src="" aria-label="Playing generated saree film"></video>
-<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-half cp-l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cp-half cp-r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
     <figcaption>
       <span class="reel-tag" id="playerTag">REEL 01</span>
       <h3 id="playerTitle">Magenta Shot</h3>
@@ -319,7 +319,7 @@
 <!-- 11b. Rack detail modal -->
 <div id="rackModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Garment detail">
   <div class="modal-card">
-<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-half cp-l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cp-half cp-r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
         <button class="circle-btn dark modal-close" id="rackClose" type="button" aria-label="Close garment detail">✕</button>
     <figure class="modal-media arch-frame"><img id="rackImg" src="" alt="Selected garment"></figure>
     <div class="modal-info">
@@ -341,7 +341,7 @@
 <!-- Ecommerce: quick view -->
 <div id="quickModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Saree quick view">
   <div class="modal-card quick-card">
-<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-half cp-l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cp-half cp-r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
         <button class="circle-btn dark modal-close" id="quickClose" type="button" aria-label="Close quick view">✕</button>
     <figure class="modal-media arch-frame"><img id="quickImg" src="" alt="Selected saree"></figure>
     <div class="modal-info">
@@ -368,7 +368,7 @@
 <!-- Ecommerce: checkout -->
 <div id="checkoutModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Checkout">
   <div class="modal-card checkout-card">
-<div class="cloth-panels" aria-hidden="true"><span class="cp-l"></span><span class="cp-r"></span></div>
+<div class="cloth-panels" aria-hidden="true"><span class="cp-half cp-l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cp-half cp-r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
         <button class="circle-btn dark modal-close" id="checkoutClose" type="button" aria-label="Close checkout">✕</button>
     <form id="checkoutForm" class="checkout-form">
       <h3>Checkout</h3>
@@ -407,6 +407,6 @@
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

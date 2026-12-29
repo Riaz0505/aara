@@ -140,11 +140,12 @@ const MOODS = [
   const grid = $("#moodsGrid");
   const MOOD_VID = { "optimized/hero-woman.jpg":"assets/videos/reel-01-magenta.mp4", "optimized/mood-woman.jpg":"assets/videos/reel-05-marigold.mp4", "optimized/look-teal.jpg":"assets/videos/reel-03-teal.mp4", "optimized/bride.jpg":"assets/videos/bride.mp4" };
   function syncMoodVideos(){ $$(".mood").forEach(x => { const v = x.querySelector("video"); if (!v) return; if (x.classList.contains("open")) v.play().catch(()=>{}); else v.pause(); }); }
+  const foldStrips = (start, silk) => Array.from({length:8},(_,k)=>`<i style="--i:${start+k};background-image:url('${silk}')"></i>`).join("");
   MOODS.forEach(m => {
     const d = document.createElement("div"); d.className = "mood" + (m.open ? " open" : "");
     d.innerHTML = `<div class="mood-arch" role="button" tabindex="0" aria-label="${m.name} curtain">
         <div class="mood-behind"><video muted loop playsinline preload="metadata" poster="${m.img}" src="${MOOD_VID[m.img]||''}" aria-label="Woman wearing ${m.line}"></video><div class="mood-caption">${m.line}</div></div>
-        <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left" style="background-image:url('${m.silk}');background-position:left center"></div><div class="curtain-half right" style="background-image:url('${m.silk}');background-position:right center"></div></div>
+        <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left">${foldStrips(0,m.silk)}</div><div class="curtain-half right">${foldStrips(8,m.silk)}</div></div>
       </div><a class="step-inside" href="${m.href}">Step inside →</a><p class="mood-label">${m.name}</p>`;
     const arch = d.querySelector(".mood-arch");
     const toggle = () => { $$(".mood").forEach(x => x !== d && x.classList.remove("open")); d.classList.toggle("open"); syncMoodVideos(); };

@@ -186,6 +186,22 @@ Promo GIF/MP4 remain as repo assets only, not shown on the site.
 - **Real gold zari border texture** generated (`assets/silk/zari-border.jpg`)
   now used for the hero bottom border + loom border band instead of CSS stripes.
 
+## V10 soft silk parting (user: tap-open moves "tak tak", wants soft silk + folds)
+
+- **Modal/player cloth open rebuilt:** the 2 rigid photo halves are gone. Each
+  side is now **10 fold strips (madippu)** of the real silk photo with soft
+  fold shading. A wave ripples across the folds (staggered delays, travelling
+  ripple), the cloth gathers, glides sideways bunching at the edges like a
+  drawn curtain, swings slightly, settles with a small overshoot, then fades
+  away (~2.4s total). A soft sheen sweeps across while it opens.
+- **Mood curtains same treatment:** halves are built from 8 fold strips each
+  (JS template), parting over 1.5s with an overshoot ease so the silk settles
+  softly both ways, and the fold wave keeps rippling while a mood is open.
+- Frame-by-frame PIL mock of the motion was used to check the bunch/wave
+  geometry before shipping; skew was dropped (would open wedge gaps between
+  strips) in favour of rotate+translate+brightness ripple.
+- jsdom re-test: zero JS errors, all sections build.
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok

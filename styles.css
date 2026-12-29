@@ -563,3 +563,68 @@ h3{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800}
 @keyframes openingFailsafe{to{opacity:0;visibility:hidden}}
 .zari-border{background-image:url("assets/silk/zari-border.jpg") !important;background-size:cover;background-position:center;height:72px}
 .woven-border::before{background-image:url("assets/silk/zari-border.jpg") !important;background-size:cover;background-position:center;opacity:.55}
+
+/* ===== V10: soft silk parting — fold strips (madippu) with travelling waves =====
+   Replaces the two rigid photo halves that slid "tak". Each side is now 10 fold
+   strips of the real silk photo: a wave ripples across the folds (staggered delays),
+   the cloth gathers, glides to the edges bunching like a drawn curtain, swings a
+   touch, settles, then fades. Mood curtains get the same fold treatment. */
+.cloth-panels .cp-half{display:flex;flex:1 1 0;height:100%;background-image:none;will-change:transform}
+.cloth-panels .cp-half.cp-l{transform-origin:left center}
+.cloth-panels .cp-half.cp-r{transform-origin:right center}
+.cp-half i{flex:1;height:100%;display:block;background-image:url("assets/silk/silk-red-wave.jpg");background-repeat:no-repeat;background-size:2000% 100%;background-position-y:center;background-position-x:calc(var(--i,0)*5.2632%);box-shadow:inset -6px 0 12px rgba(22,2,8,.32),inset 4px 0 10px rgba(255,216,190,.20)}
+.cloth-panels .cp-l i:nth-child(1){--i:0}
+.cloth-panels .cp-l i:nth-child(2){--i:1}
+.cloth-panels .cp-l i:nth-child(3){--i:2}
+.cloth-panels .cp-l i:nth-child(4){--i:3}
+.cloth-panels .cp-l i:nth-child(5){--i:4}
+.cloth-panels .cp-l i:nth-child(6){--i:5}
+.cloth-panels .cp-l i:nth-child(7){--i:6}
+.cloth-panels .cp-l i:nth-child(8){--i:7}
+.cloth-panels .cp-l i:nth-child(9){--i:8}
+.cloth-panels .cp-l i:nth-child(10){--i:9}
+.cloth-panels .cp-r i:nth-child(1){--i:10}
+.cloth-panels .cp-r i:nth-child(2){--i:11}
+.cloth-panels .cp-r i:nth-child(3){--i:12}
+.cloth-panels .cp-r i:nth-child(4){--i:13}
+.cloth-panels .cp-r i:nth-child(5){--i:14}
+.cloth-panels .cp-r i:nth-child(6){--i:15}
+.cloth-panels .cp-r i:nth-child(7){--i:16}
+.cloth-panels .cp-r i:nth-child(8){--i:17}
+.cloth-panels .cp-r i:nth-child(9){--i:18}
+.cloth-panels .cp-r i:nth-child(10){--i:19}
+@keyframes foldWave{from{transform:translateY(-4px) rotate(-.5deg);filter:brightness(.99)}to{transform:translateY(5px) rotate(.6deg);filter:brightness(1.07)}}
+.cloth-play .cp-half i{animation:foldWave .95s ease-in-out calc(var(--i,0)*45ms) infinite alternate both}
+.cloth-play .cp-l{animation:silkPartL 1.6s cubic-bezier(.5,.04,.24,1) .06s both}
+.cloth-play .cp-r{animation:silkPartR 1.6s cubic-bezier(.5,.04,.24,1) .06s both}
+@keyframes silkPartL{
+ 0%{transform:translateX(0) scaleX(1) rotate(0deg)}
+ 9%{transform:translateX(-.8%) scaleX(.99) rotate(0deg)}
+ 36%{transform:translateX(-14%) scaleX(.74) rotate(-.5deg)}
+ 62%{transform:translateX(-10%) scaleX(.42) rotate(-1.2deg)}
+ 79%{transform:translateX(-4%) scaleX(.285) rotate(.9deg)}
+ 89%{transform:translateX(-6.5%) scaleX(.30) rotate(-.45deg)}
+ 100%{transform:translateX(-5.5%) scaleX(.295) rotate(0deg)}}
+@keyframes silkPartR{
+ 0%{transform:translateX(0) scaleX(1) rotate(0deg)}
+ 9%{transform:translateX(.8%) scaleX(.99) rotate(0deg)}
+ 36%{transform:translateX(14%) scaleX(.74) rotate(.5deg)}
+ 62%{transform:translateX(10%) scaleX(.42) rotate(1.2deg)}
+ 79%{transform:translateX(4%) scaleX(.285) rotate(-.9deg)}
+ 89%{transform:translateX(6.5%) scaleX(.30) rotate(.45deg)}
+ 100%{transform:translateX(5.5%) scaleX(.295) rotate(0deg)}}
+.cloth-panels::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(102deg,transparent 36%,rgba(255,228,200,.22) 50%,transparent 64%);transform:translateX(-130%);pointer-events:none}
+.cloth-play .cloth-panels::before{animation:sheenSweep 2.1s ease .12s both}
+@keyframes sheenSweep{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+.cloth-play .cloth-panels{animation:clothGone .65s ease 1.8s both}
+/* mood curtains: fold strips + slow overshoot-settle parting, waves keep moving while open */
+.curtain-half{display:flex;background:linear-gradient(100deg,var(--c1),var(--c2));transition:transform 1.5s cubic-bezier(.34,1.28,.42,1)}
+.curtain-half i{flex:1;height:100%;display:block;background-repeat:no-repeat;background-size:1600% 100%;background-position-y:center;background-position-x:calc(var(--i,0)*6.6667%);box-shadow:inset -5px 0 10px rgba(0,0,0,.27),inset 4px 0 8px rgba(255,236,205,.18)}
+.mood.open .curtain-half.left{animation:none;transform:translateX(-40%) scaleX(.64)}
+.mood.open .curtain-half.right{animation:none;transform:translateX(40%) scaleX(.64)}
+.mood.open .curtain-half i{animation:foldWave 2.3s ease-in-out calc(var(--i,0)*70ms) infinite alternate both}
+@media (prefers-reduced-motion:reduce){
+ .cloth-panels{display:none}
+ .curtain-half{transition-duration:.01s}
+ .mood.open .curtain-half i,.cloth-play .cp-half i{animation:none}
+}
