@@ -1,0 +1,87 @@
+# Aama — idhu possible. Naan panniten.
+
+## Unga kelvi: "Andha GitHub-la irukura maari website panna possible-ah?"
+
+**Aama, 100% possible.** Enna reason-na, andha repo (`alagappan567/aruvi-saree`)
+source code kodukala — aana website-a epdi build pannanum nu **ellame
+step-by-step koduthirukkaru**:
+
+| File avaroda repo-la | Adhula enna irukku |
+|---|---|
+| `prompts.md` | Master brief + 18 prompts, section-by-section order-la |
+| `pseudocode.md` | 19 moving parts-oda logic, plain steps-la |
+| `how-we-made.md` | Design, colours, pictures, speed, phone layout, testing notes |
+| `screenshots/` | 16 screenshots — ella sectionum epdi irukanum nu |
+
+Adha vachu website-a thirumba build panna mudiyum. **Indha repo (aara) dhaan
+andha build.** Sections ellame avaroda prompts order-laye panniyachu:
+
+1. ~~0 Master brief~~ → page structure
+2. 1 Brand, colours & data → `#15110d`, `#6f685f`, `#b8862f`, `#e2b65c`, kumkum `#8e1b2c`; Inter; data arrays file-oda keezha
+3. 2 One stage for every scene → auto-animations section screen-la irukumbodhu mattum (IntersectionObserver)
+4. 3 Silk that catches the light → rendu thread gradient + fold patterns Ella silks-kum common
+5. 4 Opening: stitched logo → thread, letters throw-in, ESTD counter 1952, lotus seal, Skip button, silk reveal
+6. 5 Floating menu → dark floating pill, active gold pill, scroll progress, hide-on-down/show-on-up, bag + wishlist counters
+7. 6 Hero hanging silk → 8 silks swatches-la; pick panna fold roll animation, name/price/add maari pogum
+8. 7 Six moods → 6 temple arches, curtain width-aa gather aagum (shrink aagadhu), "Step inside"
+9. 8 Try the Look → 4 looks (demo), piece-a point panna image zoom aagum, full look −10%
+10. 9 One endless saree → dark theatre, drag/auto-scroll strip, centre card lights up
+11. 10 Forever saree → filters (kind/colour/price), combination-la illadha chip disable aagum, add/wishlist
+12. 11 The Rack → swing aagura hangers, brush panna sway, tap panna front/back + size modal
+13. 12 Silk in motion → **films (keezha paarunga)**
+14. 13 Bridal lamps → 7 lamps, touch panna flame + bride name/price change
+15. 14 The Loom → border/body/pallu pick panna woven preview, price calculate aagum, bag-kku pogum
+16. 15 Footer → maroon silk, gold stitched ARUVI, links on the cloth
+17. 16 Ribbon + bag → marquee ribbon, one global bag drawer
+18. 17 Phones → responsive layouts, moods swipe row, reduced-motion support
+19. 18 Final check → see "Testing" below
+
+## Video gen: naane pannen ✅
+
+Neenga sonneenga — *"neeye video gen panni"* nu. Avaroda original site-la
+5 real films irukku. Namakku avaroda private videos/photos illa, adhanala:
+
+1. **5 images naane generate pannen** (`assets/`: hero-woman, mood-woman,
+   bride, look-teal, silk-hanging) — inga workspace-laye.
+2. **Adha vachu 5 motion films generate pannen** — Ken Burns zoom/pan frames
+   eduthu **animated WebP files** (`assets/reels/reel-01…05.webp`, ~5 sec loop).
+   Idhu real camera shoot illa, AI-image-la irundhu uruvaana film file.
+3. Website-la strip cards still image + CSS Ken Burns preview; **centre
+   reel-a tap panna generated film full-screen player-la open aagum**
+   (sides tap = next/prev, Esc = close). Original prompt-layum adhaan:
+   chinna silent copies in strip, full film open pannumbodhu mattum load.
+
+> Note: inha environment-la ffmpeg/video-generation model illa, adhaan
+> animated WebP use pannen. Real `.mp4` shoot/generation venum-na,
+> adha separate budget/service venum — site code player-ku
+> `<img>` iruka edathula `<video>` pothum, design maaraadhu.
+
+## Enna adapt pannen (copy illa, own version)
+
+- Original: 42 sarees row, 8 looks, 25 rail pieces, cut-out women, WebGL cloth.
+- Indha build (demo): 12 sarees, 4 looks, 12 rail pieces, generated photos in
+  arch frames, CSS/canvas-style cloth gradients.
+- Full WebGL cloth physics, real cut-outs, real model videos = **source/assets
+  private**, adhanala recreate panna mudiyaadhu. Design & interaction dhaan
+  prompts-la irundhu follow panni build pannen.
+
+## Testing panna (naane check pannen)
+
+- `node --check app.js` ✔ syntax ok
+- Local server-la ellam images/reels 200 ok, page 200 ok
+- Browser preview-la: opening → hero swatches → moods → look → filters →
+  rack modal → reel player → lamps → loom → bag, ellam click panni paakalam
+
+## Run / deploy
+
+```bash
+# local
+python3 -m http.server 8000
+# -> http://localhost:8000
+
+# Vercel (connected app irukku): repo-va import panna podhum,
+# static site — build command thevai illa, output = repo root.
+```
+
+Stack: plain HTML/CSS/JS — build step illa, dependency illa. Adhanala
+Vercel/any static host-la direct deploy aagum.

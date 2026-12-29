@@ -1,0 +1,532 @@
+/* ARUVI demo build — follows prompts.md / pseudocode.md from alagappan567/aruvi-saree
+   One bag + wishlist for the whole page (pseudocode 19). No data is stored. */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const inr = n => "₹" + n.toLocaleString("en-IN");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- toast + bag + wishlist ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+const bag = [], wishlist = new Set();
+function addToBag(name, price, note = ""){
+  bag.push({ name, price, note, id: Date.now() + Math.random() });
+  renderBag(); toast(`Added to bag — ${name}`);
+  const b = $("#bagCount"); b.animate([{transform:"scale(1.6)"},{transform:"scale(1)"}], {duration:350});
+}
+function toggleWish(name){
+  if (wishlist.has(name)) { wishlist.delete(name); toast(`Removed from wishlist — ${name}`); }
+  else { wishlist.add(name); toast(`Saved to wishlist — ${name}`); }
+  $("#wishCount").textContent = wishlist.size;
+  const esc = s => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  $$(`[data-wish="${esc(name)}"]`).forEach(b => b.classList.toggle("on", wishlist.has(name)));
+}
+function renderBag(){
+  $("#bagCount").textContent = bag.length;
+  const ul = $("#bagItems"); ul.innerHTML = "";
+  bag.forEach(item => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span><b></b><small></small></span><span><b class="amt"></b> <button class="rm" aria-label="Remove">✕</button></span>`;
+    li.querySelector("b").textContent = item.name;
+    li.querySelector("small").textContent = item.note || "ARUVI demo silk";
+    li.querySelector(".amt").textContent = inr(item.price);
+    li.querySelector(".rm").onclick = () => { bag.splice(bag.indexOf(item),1); renderBag(); };
+    ul.appendChild(li);
+  });
+  $("#bagEmpty").hidden = bag.length > 0;
+  $("#bagTotal").textContent = inr(bag.reduce((s,i) => s + i.price, 0));
+}
+$("#bagBtn").onclick = () => $("#bagDrawer").hidden = false;
+$("#bagClose").onclick = () => $("#bagDrawer").hidden = true;
+$("#wishBtn").onclick = () => toast(wishlist.size ? `Wishlist: ${[...wishlist].join(" · ")}` : "Wishlist is empty — tap ♡ on any saree");
+$("#checkoutBtn").onclick = () => toast(bag.length ? `Demo checkout — ${bag.length} item(s), ${$("#bagTotal").textContent}. No payment taken.` : "Your bag is empty");
+
+/* ---------- opening (prompt 4) ---------- */
+(function opening(){
+  const el = $("#opening"); if (!el || reduced) { el?.remove(); return; }
+  let y = 1900; const counter = setInterval(() => { y += 4; if (y >= 1952){ y = 1952; clearInterval(counter); } $("#yearCounter").textContent = y; }, 40);
+  const finish = () => { el.classList.add("leave"); setTimeout(() => el.remove(), 950); };
+  $("#skipOpening").onclick = finish;
+  setTimeout(finish, 2900);
+})();
+
+/* ---------- floating menu (prompt 5 / pseudocode 7) ---------- */
+(function menu(){
+  let lastY = 0; const bar = $("#menu");
+  addEventListener("scroll", () => {
+    const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    $("#scrollProgress").style.width = (h > 0 ? y / h * 100 : 0) + "%";
+    if (y > 500 && y - lastY > 8) bar.classList.add("hidden");
+    else if (lastY - y > 4 || y < 160) bar.classList.remove("hidden");
+    lastY = y;
+  }, { passive:true });
+  $("#menuToggle").onclick = () => $("#menuLinks").classList.toggle("open");
+  $$("#menuLinks a").forEach(a => a.onclick = () => $("#menuLinks").classList.remove("open"));
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) $$("#menuLinks a").forEach(a => a.classList.toggle("active", a.hash === "#" + e.target.id));
+  }), { rootMargin:"-42% 0px -50% 0px" });
+  ["home","moods","look","muse","sarees","rack","reels","bridal","loom"].forEach(id => { const s = document.getElementById(id); if (s) obs.observe(s); });
+})();
+
+/* ---------- hero: eight hanging silks (prompt 6 / pseudocode 8) ---------- */
+const SILKS = [
+  { name:"Magenta Shot Silk", desc:"Shot silk, magenta on violet", price:29800, img:"optimized/hero-woman.jpg", c:["#a1126d","#6d1bb0","#3b0f6e"] },
+  { name:"Violet Temple Silk", desc:"Temple border, deep violet", price:31200, img:"optimized/hero-woman.jpg", c:["#4c1d95","#7c3aed","#2e1065"] },
+  { name:"Marigold Festive Silk", desc:"Festive gold, marigold warp", price:27500, img:"optimized/mood-woman.jpg", c:["#b45309","#d97706","#92400e"] },
+  { name:"Teal Kanjivaram", desc:"Peacock teal, gold zari", price:28900, img:"optimized/look-teal.jpg", c:["#0f766e","#0d9488","#134e4a"] },
+  { name:"Arakku Nischayam Silk", desc:"Bridal red, temple border", price:38700, img:"optimized/bride.jpg", c:["#8e1b2c","#b91c1c","#450a0a"] },
+  { name:"Peacock Green Silk", desc:"Shot green, peacock motifs", price:26400, img:"optimized/look-teal.jpg", c:["#166534","#15803d","#052e16"] },
+  { name:"Saffron Tissue Silk", desc:"Light tissue, saffron sheen", price:24800, img:"optimized/mood-woman.jpg", c:["#c2410c","#f59e0b","#7c2d12"] },
+  { name:"Ivory Zari Silk", desc:"Ivory body, antique zari", price:33600, img:"optimized/hero-woman.jpg", c:["#a16207","#ca8a04","#713f12"] },
+];
+let heroIdx = 0, heroTouched = false;
+(function hero(){
+  const wrap = $("#heroSwatches");
+  SILKS.forEach((s,i) => {
+    const b = document.createElement("button");
+    b.className = "swatch" + (i === 0 ? " active" : ""); b.type = "button";
+    b.style.background = `linear-gradient(135deg,${s.c[0]},${s.c[1]})`;
+    b.setAttribute("aria-label", s.name + ", " + inr(s.price));
+    b.onclick = () => { heroTouched = true; setSilk(i); };
+    wrap.appendChild(b);
+  });
+  function setSilk(i){
+    heroIdx = i; const s = SILKS[i], hero = $("#home");
+    const roll = $("#heroRoll"); roll.classList.remove("go"); void roll.offsetWidth; roll.classList.add("go");
+    hero.style.setProperty("--s1", s.c[0]); hero.style.setProperty("--s2", s.c[1]); hero.style.setProperty("--s3", s.c[2]);
+    setTimeout(() => { $("#heroImg").src = s.img; }, 380);
+    $("#heroName").textContent = $("#heroCaption").textContent = s.name;
+    $("#heroDesc").textContent = s.desc; $("#heroPrice").textContent = inr(s.price);
+    $$(".swatch", wrap).forEach((b,j) => b.classList.toggle("active", j === i));
+  }
+  $("#heroAdd").onclick = () => addToBag(SILKS[heroIdx].name, SILKS[heroIdx].price, SILKS[heroIdx].desc);
+  $("#heroWish").dataset.wish = ""; $("#heroWish").onclick = e => { toggleWish(SILKS[heroIdx].name); e.currentTarget.classList.toggle("on", wishlist.has(SILKS[heroIdx].name)); };
+  // auto-show each silk once until touched (prompt 6)
+  if (!reduced) setInterval(() => { if (!heroTouched && $("#opening") === null) setSilk((heroIdx + 1) % SILKS.length); }, 6000);
+})();
+
+/* ---------- ribbon (prompt 16) ---------- */
+(function ribbon(){
+  const items = ["<b>TRY THE LOOK</b> Eight Kanjivaram looks, styled head to toe","<b>ALL SAREES</b> Every drape in one endless row","<b>PURE ZARI</b> Silver-core zari woven into every temple border","<b>THE RACK</b> Browse the full rail of silks","<b>THE MUSE REELS</b> Five drapes, filmed the way they are lived in","<b>BRIDAL</b> Heirloom bridal silks for the day that matters","<b>THE LOOM</b> Handwoven in Kanchipuram, one saree at a time"];
+  const html = items.map(t => `<span>◆ ${t}</span>`).join("");
+  $("#ribbonTrack").innerHTML = html + html;
+})();
+
+/* ---------- six moods (prompt 7 / pseudocode 9) ---------- */
+const MOODS = [
+  { name:"Wedding Edit", line:"Deep red, muhurtham morning", img:"optimized/bride.jpg", c:["#b91c1c","#7f1d1d"], href:"#bridal" },
+  { name:"Kanchipuram Icons", line:"Peacock teal, temple gold", img:"optimized/look-teal.jpg", c:["#0f766e","#115e59"], href:"#sarees" },
+  { name:"Banarasi Heirlooms", line:"Violet brocade, heirloom zari", img:"optimized/hero-woman.jpg", c:["#7c3aed","#581c87"], href:"#sarees" },
+  { name:"Festive Radiance", line:"Marigold, lamplight, laughter", img:"optimized/mood-woman.jpg", c:["#d97706","#b45309"], href:"#look", open:true },
+  { name:"Zari Signatures", line:"Emerald, signed in gold", img:"optimized/look-teal.jpg", c:["#16a34a","#14532d"], href:"#rack" },
+  { name:"Bridal Élan", line:"Crimson silk, bridal air", img:"optimized/bride.jpg", c:["#be123c","#881337"], href:"#bridal" },
+];
+(function moods(){
+  const grid = $("#moodsGrid");
+  MOODS.forEach(m => {
+    const d = document.createElement("div"); d.className = "mood" + (m.open ? " open" : "");
+    d.innerHTML = `<div class="mood-arch" role="button" tabindex="0" aria-label="${m.name} curtain">
+        <div class="mood-behind"><img src="${m.img}" alt="Woman wearing ${m.line}"><div class="mood-caption">${m.line}</div></div>
+        <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left"></div><div class="curtain-half right"></div></div>
+      </div><a class="step-inside" href="${m.href}">Step inside →</a><p class="mood-label">${m.name}</p>`;
+    const arch = d.querySelector(".mood-arch");
+    const toggle = () => $$(".mood").forEach(x => x !== d && x.classList.remove("open")) || d.classList.toggle("open");
+    arch.onclick = e => { if (!e.target.closest(".step-inside")) toggle(); };
+    arch.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+    d.querySelector(".step-inside").onclick = e => e.stopPropagation();
+    grid.appendChild(d);
+  });
+  // left alone, open one after another (desktop)
+  if (!reduced) { let k = 3; setInterval(() => { if (matchMedia("(max-width:1020px)").matches) return; k = (k + 1) % MOODS.length; $$(".mood").forEach((x,i) => x.classList.toggle("open", i === k)); }, 7000); }
+})();
+
+/* ---------- try the look (prompt 8 / pseudocode 10-11) ---------- */
+const LOOKS = [
+  { name:"Magenta Shot Silk look", meta:"Kanjivaram · Temple zari border", img:"optimized/hero-woman.jpg", pieces:[["Saree",29800,"50% 72%"],["Blouse",6400,"50% 34%"],["Choker",9800,"50% 21%"],["Earrings",5200,"38% 19%"],["Bangles",4300,"63% 56%"],["Belt",3800,"50% 59%"]] },
+  { name:"Marigold Festive look", meta:"Kanjivaram · Festive gold border", img:"optimized/mood-woman.jpg", pieces:[["Saree",27500,"50% 70%"],["Blouse",5900,"50% 33%"],["Choker",8700,"50% 20%"],["Earrings",4900,"37% 18%"],["Bangles",3900,"62% 55%"],["Belt",3400,"50% 58%"]] },
+  { name:"Peacock Teal look", meta:"Kanjivaram · Peacock motifs", img:"optimized/look-teal.jpg", pieces:[["Saree",28900,"50% 72%"],["Blouse",6200,"50% 34%"],["Choker",9100,"50% 21%"],["Earrings",5100,"38% 19%"],["Bangles",4100,"63% 57%"],["Belt",3600,"50% 59%"]] },
+  { name:"Arakku Bridal look", meta:"Bridal Kanjivaram · Temple border", img:"optimized/bride.jpg", pieces:[["Saree",38700,"50% 72%"],["Blouse",7800,"50% 34%"],["Choker",12400,"50% 21%"],["Earrings",6800,"38% 19%"],["Bangles",5600,"63% 56%"],["Belt",4500,"50% 59%"]] },
+];
+let lookIdx = 0;
+(function look(){
+  const dots = $("#lookDots");
+  LOOKS.forEach((_,i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label","Look "+(i+1)); b.onclick = () => setLook(i); dots.appendChild(b); });
+  function setLook(i){
+    lookIdx = (i + LOOKS.length) % LOOKS.length; const L = LOOKS[lookIdx];
+    const photo = $(".look-photo"); photo.classList.remove("zoom"); photo.style.transformOrigin = "50% 50%";
+    $("#lookImg").src = L.img; $("#lookName").textContent = L.name; $("#lookMeta").textContent = L.meta;
+    const ul = $("#lookPieces"); ul.innerHTML = "";
+    L.pieces.forEach(([name, price, focal]) => {
+      const li = document.createElement("li"); li.tabIndex = 0;
+      li.innerHTML = `<span>${name}</span><b>${inr(price)}</b>`;
+      const zoom = on => { photo.classList.toggle("zoom", on); photo.style.transformOrigin = focal; li.classList.toggle("active", on); };
+      li.onmouseenter = () => zoom(true); li.onmouseleave = () => zoom(false);
+      li.onfocus = () => zoom(true); li.onblur = () => zoom(false);
+      li.onclick = () => addToBag(`${L.name.split(" look")[0]} ${name}`, price, L.meta);
+      ul.appendChild(li);
+    });
+    $$("button", dots).forEach((b,j) => b.classList.toggle("active", j === lookIdx));
+  }
+  $("#lookPrev").onclick = () => setLook(lookIdx - 1);
+  $("#lookNext").onclick = () => setLook(lookIdx + 1);
+  $("#lookAddAll").onclick = () => {
+    const L = LOOKS[lookIdx], total = Math.round(L.pieces.reduce((s,p) => s + p[1], 0) * 0.9);
+    addToBag(L.name + " (full look −10%)", total, L.pieces.map(p => p[0]).join(" · "));
+  };
+  setLook(0);
+})();
+
+/* ---------- endless saree / muse (prompt 9 / pseudocode 12) ---------- */
+const MUSE = [
+  ["Wine-red temple weave","optimized/bride.jpg",32400],["Magenta shot silk","optimized/hero-woman.jpg",29800],
+  ["Marigold festive drape","optimized/mood-woman.jpg",27500],["Peacock teal weave","optimized/look-teal.jpg",28900],
+  ["Hanging temple silks","optimized/silk-hanging.jpg",31200],["Pink zari pallu","optimized/hero-woman.jpg",30100],
+  ["Garden gold saree","optimized/mood-woman.jpg",28400],["Bridal marigold arch","optimized/bride.jpg",38700],
+  ["Teal border close-up","optimized/look-teal.jpg",29300],["Violet temple border","optimized/silk-hanging.jpg",30600],
+];
+(function muse(){
+  const track = $("#museTrack");
+  MUSE.forEach(([name, img, price]) => {
+    const f = document.createElement("figure"); f.className = "muse-card"; f.dataset.name = name; f.dataset.price = price;
+    f.innerHTML = `<img src="${img}" alt="${name}" loading="lazy"><figcaption>${name}<br><small>${inr(price)}</small></figcaption>`;
+    f.onclick = () => addToBag(name, price, "From the endless saree");
+    track.appendChild(f);
+  });
+  function markCenter(){
+    const mid = track.scrollLeft + track.clientWidth / 2; let best = null, bd = 1e9;
+    $$(".muse-card", track).forEach(c => { const d = Math.abs(c.offsetLeft + c.clientWidth/2 - mid); if (d < bd){ bd = d; best = c; } });
+    $$(".muse-card", track).forEach(c => c.classList.toggle("center", c === best));
+    if (best){ $("#museName").textContent = best.dataset.name; $("#musePrice").textContent = inr(+best.dataset.price); }
+  }
+  track.addEventListener("scroll", () => requestAnimationFrame(markCenter), { passive:true });
+  let dragging = false, startX = 0, startL = 0;
+  track.onpointerdown = e => { dragging = true; startX = e.clientX; startL = track.scrollLeft; track.setPointerCapture(e.pointerId); };
+  track.onpointermove = e => { if (dragging) track.scrollLeft = startL - (e.clientX - startX); };
+  track.onpointerup = track.onpointercancel = () => dragging = false;
+  let visible = false;
+  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(track);
+  if (!reduced) setInterval(() => { if (visible && !dragging){ track.scrollLeft += 2; if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) track.scrollLeft = 0; } }, 30);
+  markCenter();
+})();
+
+/* ---------- forever saree (prompt 10 / pseudocode 13) ---------- */
+const SAREES = [
+  { name:"Ponni Kanjivaram", kind:"Tissue", colour:"Orange", price:24800, img:"optimized/silk-hanging.jpg", pos:"50% 30%" },
+  { name:"Magenta Shot Silk", kind:"Kanjivaram", colour:"Magenta", price:29800, img:"optimized/hero-woman.jpg", pos:"50% 20%" },
+  { name:"Pachai Pattu", kind:"Kanjivaram", colour:"Green", price:27400, img:"optimized/look-teal.jpg", pos:"50% 25%" },
+  { name:"Marigold Festive", kind:"Kanjivaram", colour:"Gold", price:26900, img:"optimized/mood-woman.jpg", pos:"50% 30%" },
+  { name:"Arakku Nischayam", kind:"Bridal", colour:"Red", price:38700, img:"optimized/bride.jpg", pos:"50% 25%" },
+  { name:"Sindoor Bridal Silk", kind:"Bridal", colour:"Red", price:41200, img:"optimized/bride.jpg", pos:"42% 35%" },
+  { name:"Peacock Teal Silk", kind:"Kanjivaram", colour:"Teal", price:28900, img:"optimized/look-teal.jpg", pos:"58% 30%" },
+  { name:"Kaali Banarasi", kind:"Banarasi", colour:"Black", price:34200, img:"optimized/silk-hanging.jpg", pos:"50% 55%" },
+  { name:"Saffron Tissue", kind:"Tissue", colour:"Orange", price:23600, img:"optimized/mood-woman.jpg", pos:"45% 40%" },
+  { name:"Violet Banarasi Heirloom", kind:"Banarasi", colour:"Violet", price:35800, img:"optimized/hero-woman.jpg", pos:"55% 30%" },
+  { name:"Marina Hand-block Cotton", kind:"Cotton", colour:"Blue", price:18600, img:"optimized/mood-woman.jpg", pos:"50% 55%" },
+  { name:"Ivory Zari Signature", kind:"Kanjivaram", colour:"Gold", price:33600, img:"optimized/hero-woman.jpg", pos:"48% 45%" },
+];
+const PRICE_BANDS = ["All prices","Under ₹25,000","₹25,000–₹35,000","Above ₹35,000"];
+const filters = { kind:"All", colour:"All", price:"All prices" };
+function priceOk(s, band = filters.price){
+  if (band === "Under ₹25,000") return s.price < 25000;
+  if (band === "₹25,000–₹35,000") return s.price >= 25000 && s.price <= 35000;
+  if (band === "Above ₹35,000") return s.price > 35000;
+  return true;
+}
+function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind) && (f.colour === "All" || s.colour === f.colour) && priceOk(s, f.price); }
+(function sarees(){
+  const groups = [["kind","Kind"],["colour","Colour"],["price","Price"]];
+  const host = $("#filters");
+  groups.forEach(([key, label]) => {
+    const g = document.createElement("div"); g.className = "filter-group"; g.dataset.group = key;
+    g.innerHTML = `<span>${label}</span>`; host.appendChild(g);
+  });
+  function optionsFor(key){
+    if (key === "price") return PRICE_BANDS;
+    return ["All", ...new Set(SAREES.map(s => s[key]))];
+  }
+  function renderFilters(){
+    groups.forEach(([key]) => {
+      const g = $(`.filter-group[data-group="${key}"]`);
+      $$(".chip", g).forEach(c => c.remove());
+      optionsFor(key).forEach(opt => {
+        const trial = { ...filters, [key]:opt };
+        const count = SAREES.filter(s => matches(s, trial)).length;
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (filters[key] === opt ? " active" : "");
+        b.textContent = opt; b.disabled = count === 0 && filters[key] !== opt;
+        if (b.disabled) b.title = "No saree matches that combination";
+        b.onclick = () => { filters[key] = opt; renderFilters(); renderGrid(); };
+        g.appendChild(b);
+      });
+    });
+  }
+  function renderGrid(){
+    const list = SAREES.filter(s => matches(s));
+    $("#sareeCount").textContent = list.length;
+    $("#sareeEmpty").hidden = list.length > 0;
+    const grid = $("#sareeGrid"); grid.innerHTML = "";
+    list.forEach(s => {
+      const card = document.createElement("article"); card.className = "saree-card";
+      card.innerHTML = `<div class="img-wrap"><img src="${s.img}" alt="${s.name} saree" loading="lazy" style="object-position:${s.pos}"><span class="kind">${s.kind.toUpperCase()}</span></div>
+        <div class="saree-body"><h3>${s.name}</h3>
+        <div class="saree-meta"><span>${s.colour} · ${s.kind}</span><b>${inr(s.price)}</b></div>
+        <div class="saree-actions"><button class="pill add" type="button">Add to bag +</button>
+        <button class="wish-toggle ${wishlist.has(s.name) ? "on" : ""}" data-wish="${s.name}" type="button" aria-label="Wishlist ${s.name}">♡</button></div></div>`;
+      card.querySelector(".add").onclick = () => addToBag(s.name, s.price, `${s.kind} · ${s.colour}`);
+      card.querySelector(".wish-toggle").onclick = e => { toggleWish(s.name); e.currentTarget.textContent = wishlist.has(s.name) ? "♥" : "♡"; };
+      grid.appendChild(card);
+    });
+  }
+  renderFilters(); renderGrid();
+})();
+
+/* ---------- the rack (prompt 11 / pseudocode 14) ---------- */
+const RACK = [
+  { name:"Ponni Tissue Saree", type:"Sarees", price:24800, c:["#ea580c","#b45309"], img:"optimized/silk-hanging.jpg", desc:"Checked tissue body with a dense gold border. Front hangs folded on the hanger; the back shows the woven selvedge." },
+  { name:"Magenta Shot Saree", type:"Sarees", price:29800, c:["#a1126d","#6d1bb0"], img:"optimized/hero-woman.jpg", desc:"Magenta shot with violet thread — the colour changes where the fold turns." },
+  { name:"Pachai Pattu Saree", type:"Sarees", price:27400, c:["#0f766e","#14532d"], img:"optimized/look-teal.jpg", desc:"Peacock green silk with gold motifs and a temple border." },
+  { name:"Marigold Festive Saree", type:"Sarees", price:26900, c:["#d97706","#92400e"], img:"optimized/mood-woman.jpg", desc:"Festive marigold silk, made for lamplight and laughter." },
+  { name:"Arakku Bridal Saree", type:"Sarees", price:38700, c:["#8e1b2c","#450a0a"], img:"optimized/bride.jpg", desc:"Deep arakku red bridal silk with a wide temple zari border." },
+  { name:"Zari Brocade Blouse", type:"Blouses", price:6400, c:["#7c3aed","#3b0764"], img:"optimized/hero-woman.jpg", desc:"Brocade blouse piece, woven motif ground, ready to stitch." },
+  { name:"Teal Silk Blouse", type:"Blouses", price:5900, c:["#0d9488","#134e4a"], img:"optimized/look-teal.jpg", desc:"Plain teal silk blouse length with a narrow gold edge." },
+  { name:"Mustard Silk Blouse", type:"Blouses", price:5600, c:["#f59e0b","#92400e"], img:"optimized/mood-woman.jpg", desc:"Warm mustard blouse silk with a soft sheen." },
+  { name:"Temple Border Stole", type:"Stoles", price:8900, c:["#b91c1c","#7f1d1d"], img:"optimized/silk-hanging.jpg", desc:"A stole cut from the same loom run as our temple borders." },
+  { name:"Violet Zari Stole", type:"Stoles", price:9400, c:["#9333ea","#581c87"], img:"optimized/silk-hanging.jpg", desc:"Violet stole with woven zari ends." },
+  { name:"Banarasi Heirloom Saree", type:"Sarees", price:35800, c:["#6d28d9","#2e1065"], img:"optimized/hero-woman.jpg", desc:"Banarasi heirloom weave with a violet ground and gold jaal." },
+  { name:"Ivory Tissue Saree", type:"Sarees", price:33600, c:["#ca8a04","#713f12"], img:"optimized/hero-woman.jpg", desc:"Ivory tissue body with antique zari border." },
+];
+let rackCurrent = null, rackSize = null, rackSide = "front";
+(function rack(){
+  const rail = $("#rail"), rf = $("#rackFilters");
+  ["All","Sarees","Blouses","Stoles"].forEach((t,i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (i === 0 ? " active" : ""); b.textContent = t;
+    b.onclick = () => { $$(".chip", rf).forEach(c => c.classList.remove("active")); b.classList.add("active"); render(t); };
+    rf.appendChild(b);
+  });
+  function render(type = "All"){
+    rail.innerHTML = "";
+    RACK.filter(r => type === "All" || r.type === type).forEach((r, idx) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "rack-item";
+      b.innerHTML = `<span class="hanger"></span><span class="garment" style="display:block;background:linear-gradient(115deg,${r.c[0]},${r.c[1]});animation-delay:${idx * -0.7}s"><span class="gband"></span></span><span class="rack-name" style="display:block">${r.name}</span><span class="rack-price">${inr(r.price)}</span>`;
+      b.onclick = () => openRack(r);
+      rail.appendChild(b);
+    });
+  }
+  rail.addEventListener("pointermove", e => {
+    const rect = rail.getBoundingClientRect();
+    $$(".rack-item", rail).forEach(it => {
+      const r = it.getBoundingClientRect();
+      it.classList.toggle("sway", Math.abs(e.clientX - (r.left + r.width/2)) < 130 && e.clientY > rect.top);
+    });
+  });
+  rail.addEventListener("pointerleave", () => $$(".rack-item", rail).forEach(it => it.classList.remove("sway")));
+  function openRack(r){
+    rackCurrent = r; rackSide = "front"; rackSize = r.type === "Sarees" ? "Free size" : "M";
+    $("#rackImg").src = r.img; $("#rackName").textContent = r.name;
+    $("#rackMeta").textContent = `${r.type} · ARUVI demo silk`;
+    $("#rackDesc").textContent = r.desc; $("#rackPrice").textContent = inr(r.price);
+    $("#rackFrontBtn").classList.add("active"); $("#rackBackBtn").classList.remove("active");
+    const sizes = r.type === "Sarees" ? ["Free size"] : ["XS","S","M","L","XL"];
+    const host = $("#rackSizes"); host.innerHTML = "";
+    sizes.forEach(sz => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "size-btn" + (sz === rackSize ? " active" : ""); b.textContent = sz;
+      b.onclick = () => { rackSize = sz; $$(".size-btn", host).forEach(x => x.classList.toggle("active", x === b)); };
+      host.appendChild(b);
+    });
+    $("#rackModal").hidden = false;
+  }
+  function setSide(side){
+    rackSide = side;
+    $("#rackFrontBtn").classList.toggle("active", side === "front");
+    $("#rackBackBtn").classList.toggle("active", side === "back");
+    $("#rackImg").src = side === "front" ? rackCurrent.img : "optimized/silk-hanging.jpg";
+    $("#rackDesc").textContent = side === "front" ? rackCurrent.desc : "Back view: the reverse of the weave, selvedge and border finish. Same silk, same price.";
+  }
+  $("#rackFrontBtn").onclick = () => setSide("front");
+  $("#rackBackBtn").onclick = () => setSide("back");
+  $("#rackClose").onclick = () => $("#rackModal").hidden = true;
+  $("#rackModal").addEventListener("click", e => { if (e.target.id === "rackModal") $("#rackModal").hidden = true; });
+  $("#rackAdd").onclick = () => { if (rackCurrent){ addToBag(rackCurrent.name, rackCurrent.price, `Size ${rackSize} · ${rackSide}`); $("#rackModal").hidden = true; } };
+  render();
+})();
+
+/* ---------- silk in motion: generated films (prompt 12 / pseudocode 15) ---------- */
+const REELS = [
+  { tag:"REEL 01", dur:"0:16", title:"Magenta Shot", meta:"Studio · magenta on violet", img:"optimized/hero-woman.jpg", film:"assets/reels/reel-01-magenta.webp", kind:"SHOT SILK" },
+  { tag:"REEL 02", dur:"0:18", title:"Ponni Tissue", meta:"Lamp room, Kanchipuram", img:"optimized/silk-hanging.jpg", film:"assets/reels/reel-02-silk.webp", kind:"TISSUE KANJIVARAM" },
+  { tag:"REEL 03", dur:"0:15", title:"Pachai Pattu", meta:"The bride's chamber", img:"optimized/look-teal.jpg", film:"assets/reels/reel-03-teal.webp", kind:"KANJIVARAM SILK" },
+  { tag:"REEL 04", dur:"0:17", title:"Kaali Banarasi", meta:"Studio, Varanasi red", img:"optimized/hero-woman.jpg", film:"assets/reels/reel-04-violet.webp", kind:"BANARASI KATAN" },
+  { tag:"REEL 05", dur:"0:38", title:"Marina Morning", meta:"Mylapore to the sea", img:"optimized/mood-woman.jpg", film:"assets/reels/reel-05-marigold.webp", kind:"HAND-BLOCK COTTON" },
+];
+let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0;
+(function reels(){
+  const strip = $("#reelsStrip");
+  REELS.forEach((r,i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "reel-card" + (i === reelIdx ? " center" : "");
+    b.innerHTML = `<span class="reel-tag">● ${r.tag}</span><span class="reel-dur">${r.dur}</span>
+      <img src="${r.img}" alt="${r.title} film preview" loading="lazy">
+      <span class="play-badge"><i>▶</i></span>
+      <span class="reel-overlay"><small>${r.kind}</small><h3>${r.title}</h3><p>${r.meta}</p></span>`;
+    b.onclick = () => {
+      if (i !== reelIdx){ goTo(i); } else openPlayer(i);
+    };
+    strip.appendChild(b);
+  });
+  function markCenter(){
+    const mid = strip.scrollLeft + strip.clientWidth / 2; let best = reelIdx, bd = 1e9;
+    $$(".reel-card", strip).forEach((c,i) => { const d = Math.abs(c.offsetLeft + c.clientWidth/2 - mid); if (d < bd){ bd = d; best = i; } });
+    reelIdx = best;
+    $$(".reel-card", strip).forEach((c,i) => c.classList.toggle("center", i === best));
+  }
+  function goTo(i){
+    reelIdx = (i + REELS.length) % REELS.length;
+    const card = $$(".reel-card", strip)[reelIdx];
+    strip.scrollTo({ left: card.offsetLeft - (strip.clientWidth - card.clientWidth)/2, behavior: reduced ? "auto" : "smooth" });
+    setTimeout(markCenter, reduced ? 0 : 450);
+  }
+  strip.addEventListener("scroll", () => requestAnimationFrame(markCenter), { passive:true });
+  $("#reelPrev").onclick = () => goTo(reelIdx - 1);
+  $("#reelNext").onclick = () => goTo(reelIdx + 1);
+  $("#reelPause").onclick = e => {
+    reelPlaying = !reelPlaying;
+    e.currentTarget.textContent = reelPlaying ? "❚❚" : "▶";
+    strip.classList.toggle("paused", !reelPlaying);
+    $$(".reel-card", strip).forEach(c => c.classList.toggle("paused", !reelPlaying));
+  };
+  let stripVisible = false;
+  new IntersectionObserver(es => stripVisible = es[0].isIntersecting).observe(strip);
+  if (!reduced) setInterval(() => { if (reelPlaying && stripVisible && $("#player").hidden) goTo(reelIdx + 1); }, 4200);
+  requestAnimationFrame(() => goTo(2));
+})();
+function openPlayer(i){
+  playerIdx = i; const r = REELS[i], p = $("#player");
+  $("#playerImg").src = r.film;
+  $("#playerTag").textContent = "● " + r.tag + " · " + r.kind;
+  $("#playerTitle").textContent = r.title; $("#playerMeta").textContent = r.meta;
+  p.hidden = false; document.body.style.overflow = "hidden";
+  let pct = 0; clearInterval(playerTimer);
+  playerTimer = setInterval(() => { pct = (pct + 1) % 101; $("#playerBarFill").style.width = pct + "%"; }, 120);
+}
+function closePlayer(){ const p = $("#player"); p.hidden = true; document.body.style.overflow = ""; clearInterval(playerTimer); $("#playerImg").src = ""; }
+$("#playerClose").onclick = closePlayer;
+$("#playerNext").onclick = () => openPlayer((playerIdx + 1) % REELS.length);
+$("#playerPrev").onclick = () => openPlayer((playerIdx - 1 + REELS.length) % REELS.length);
+$("#player").addEventListener("click", e => { if (e.target.id === "player") closePlayer(); });
+
+/* ---------- bridal lamps (prompt 13 / pseudocode 16) ---------- */
+const BRIDES = [
+  { name:"Arakku Nischayam Silk", meta:"Kanjivaram · Temple border", price:38700 },
+  { name:"Sindoor Bridal Silk", meta:"Kanjivaram · Deep red border", price:41200 },
+  { name:"Pachai Pattu Bridal", meta:"Kanjivaram · Peacock green", price:36400 },
+  { name:"Kaali Banarasi Bridal", meta:"Banarasi · Katan brocade", price:39800 },
+  { name:"Ponni Tissue Bridal", meta:"Tissue Kanjivaram · Gold ground", price:35600 },
+  { name:"Marigold Muhurtham Silk", meta:"Kanjivaram · Festive gold", price:37900 },
+  { name:"Ivory Zari Bridal", meta:"Kanjivaram · Antique zari", price:42500 },
+];
+const litLamps = new Set([0]);
+(function bridal(){
+  const host = $("#lamps"), dots = $("#lampDots");
+  BRIDES.forEach((b,i) => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "lamp" + (litLamps.has(i) ? " lit" : "");
+    btn.setAttribute("aria-label", `Light lamp ${i+1} for ${b.name}`);
+    btn.innerHTML = `<span class="flame" style="display:block"></span><span class="stand" style="display:block"></span><small>${i+1}</small>`;
+    btn.onclick = () => {
+      litLamps.add(i);
+      btn.classList.add("lit");
+      $("#brideName").textContent = b.name; $("#brideMeta").textContent = b.meta; $("#bridePrice").textContent = inr(b.price);
+      renderLamps(); toast(`${b.name} steps out of the dark`);
+    };
+    host.appendChild(btn);
+    const d = document.createElement("span"); d.textContent = "●"; d.style.opacity = litLamps.has(i) ? 1 : .25; dots.appendChild(d);
+  });
+  function renderLamps(){
+    $("#lampCount").textContent = `${litLamps.size} of 7 lamps lit`;
+    [...dots.children].forEach((d,i) => d.style.opacity = litLamps.has(i) ? 1 : .25);
+  }
+  renderLamps();
+  const cur = () => BRIDES[[...litLamps].pop() ?? 0];
+  $("#brideAdd").onclick = () => { const b = cur(); addToBag(b.name, b.price, b.meta); };
+  $("#brideWish").onclick = e => { const b = cur(); toggleWish(b.name); e.currentTarget.textContent = wishlist.has(b.name) ? "♥" : "♡"; };
+})();
+
+/* ---------- the loom (prompt 14 / pseudocode 17) ---------- */
+const LOOM_COLOURS = [
+  { name:"Kumkum Red", c1:"#b91c1c", c2:"#7f1d1d", add:2200 },
+  { name:"Magenta", c1:"#a1126d", c2:"#6d1bb0", add:2600 },
+  { name:"Marigold", c1:"#f59e0b", c2:"#b45309", add:1800 },
+  { name:"Peacock Teal", c1:"#0d9488", c2:"#134e4a", add:2100 },
+  { name:"Emerald", c1:"#16a34a", c2:"#14532d", add:2000 },
+  { name:"Royal Violet", c1:"#7c3aed", c2:"#4c1d95", add:2400 },
+  { name:"Antique Gold", c1:"#ca8a04", c2:"#854d0e", add:3400 },
+  { name:"Ivory", c1:"#e7e5e4", c2:"#a8a29e", add:1900 },
+];
+const LOOM_STEPS = [
+  { key:"border", title:"1 · Choose the border silk", hint:"The edge that frames everything.", vars:["--border1","--border2"] },
+  { key:"body", title:"2 · Choose the body silk", hint:"The wide field of the saree.", vars:["--body1","--body2"] },
+  { key:"pallu", title:"3 · Choose the pallu silk", hint:"The end that floats over the shoulder.", vars:["--pallu1","--pallu2"] },
+];
+let loomStep = 0; const loomChoice = [null, null, null];
+(function loom(){
+  const host = $("#loomSwatches"), woven = $("#woven");
+  function renderSteps(){
+    $("#loomSteps").innerHTML = LOOM_STEPS.map((s,i) => `<span class="${loomChoice[i] ? "done" : i === loomStep ? "current" : ""}"></span>`).join("");
+  }
+  function render(){
+    renderSteps();
+    if (loomStep > 2){
+      $("#loomStepTitle").textContent = "Woven — ready off the loom";
+      $("#loomStepHint").textContent = "The finished saree lifts off the loom. Change any silk to weave again.";
+      host.innerHTML = "";
+      // let user re-pick any part by tapping a step heading flow: rebuild swatches for body
+      LOOM_STEPS.forEach((s,i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill pill-outline"; b.textContent = `Change ${s.key}`;
+        b.onclick = () => { loomStep = i; render(); }; host.appendChild(b);
+      });
+      const [bdr, body, pallu] = loomChoice;
+      const price = 21000 + bdr.add + body.add + pallu.add;
+      $("#loomName").textContent = `${body.name} body · ${bdr.name} border · ${pallu.name} pallu`;
+      $("#loomPrice").textContent = inr(price);
+      $("#loomAdd").disabled = false;
+      woven.animate([{transform:"translateY(0)"},{transform:"translateY(-16px)"},{transform:"translateY(0)"}], {duration:900, easing:"ease-out"});
+      return;
+    }
+    const step = LOOM_STEPS[loomStep];
+    $("#loomStepTitle").textContent = step.title; $("#loomStepHint").textContent = step.hint;
+    $("#loomAdd").disabled = true;
+    host.innerHTML = "";
+    LOOM_COLOURS.forEach(col => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "loom-swatch";
+      b.style.background = `linear-gradient(135deg,${col.c1},${col.c2})`;
+      b.title = col.name; b.setAttribute("aria-label", col.name);
+      b.onclick = () => choose(col);
+      host.appendChild(b);
+    });
+  }
+  function choose(col){
+    const step = LOOM_STEPS[loomStep];
+    loomChoice[loomStep] = col;
+    woven.style.setProperty(step.vars[0], col.c1); woven.style.setProperty(step.vars[1], col.c2);
+    woven.classList.remove("weaving"); void woven.offsetWidth; woven.classList.add("weaving");
+    if (loomChoice.every(Boolean) && loomStep === 2) loomStep = 3; else loomStep = Math.min(2, loomStep + 1);
+    if (loomChoice.every(Boolean)) loomStep = 3;
+    render();
+    toast(`${step.key}: ${col.name} woven in`);
+  }
+  $("#loomReset").onclick = () => { loomChoice.fill(null); loomStep = 0; $("#loomName").textContent = "Not woven yet"; $("#loomPrice").textContent = "—"; $("#loomAdd").disabled = true; render(); };
+  $("#loomAdd").onclick = () => {
+    if (!loomChoice.every(Boolean)) return;
+    const [bdr, body, pallu] = loomChoice;
+    addToBag(`Custom woven saree — ${body.name}`, 21000 + bdr.add + body.add + pallu.add, `Border ${bdr.name} · Pallu ${pallu.name}`);
+  };
+  render();
+})();
+
+/* ---------- footer + keys ---------- */
+$("#newsForm").onsubmit = e => { e.preventDefault(); toast("Welcome to the Letter from the Loom (demo)"); e.target.reset(); };
+addEventListener("keydown", e => {
+  if (e.key === "Escape"){ closePlayer(); $("#rackModal").hidden = true; $("#bagDrawer").hidden = true; }
+  if (!$("#player").hidden){ if (e.key === "ArrowRight") $("#playerNext").click(); if (e.key === "ArrowLeft") $("#playerPrev").click(); }
+});
+renderBag();

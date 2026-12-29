@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARUVI — Silk for the woven divine | Demo saree house</title>
+<meta name="description" content="A one-page heritage silk saree website where everything behaves like cloth. Built as a working version following the prompts in alagappan567/aruvi-saree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%238e1b2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e2b65c' font-family='Arial' font-weight='900'>A</text></svg>">
+</head>
+<body>
+
+<!-- 4. Opening: stitched logo (prompt 4) -->
+<div id="opening" aria-hidden="true">
+  <div class="thread"></div>
+  <div class="crest">
+    <div class="crest-letters"><span>A</span><span>R</span><span>U</span><span>V</span><span>I</span></div>
+    <div class="crest-sub">ESTD <b id="yearCounter">1900</b> · KANCHIPURAM</div>
+    <div class="lotus-seal">✿</div>
+  </div>
+  <button id="skipOpening" type="button">Skip ↓</button>
+</div>
+
+<!-- 5. Floating menu (prompt 5) -->
+<header id="menu" class="menu">
+  <a class="menu-logo" href="#home" aria-label="ARUVI home">ARUVI</a>
+  <nav class="menu-links" id="menuLinks" aria-label="Sections">
+    <a href="#home" class="active">Home</a>
+    <a href="#moods">Moods</a>
+    <a href="#look">Try the Look</a>
+    <a href="#muse">The Muse</a>
+    <a href="#sarees">All Sarees</a>
+    <a href="#rack">The Rack</a>
+    <a href="#reels">Reels</a>
+    <a href="#bridal">Bridal</a>
+    <a href="#loom">The Loom</a>
+  </nav>
+  <div class="menu-actions">
+    <button class="icon-btn" id="wishBtn" type="button" aria-label="Wishlist">♡<span id="wishCount">0</span></button>
+    <button class="icon-btn" id="bagBtn" type="button" aria-label="Bag">🛍<span id="bagCount">0</span></button>
+    <a class="pill pill-red menu-store" href="#sarees">Visit the Store <span>→</span></a>
+    <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Menu">☰</button>
+  </div>
+  <div class="menu-progress"><i id="scrollProgress"></i></div>
+</header>
+
+<main>
+<!-- 6. Hero: a hanging silk (prompt 6) -->
+<section id="home" class="hero silk-bg" style="--s1:#a1126d;--s2:#6d1bb0;--s3:#3b0f6e">
+  <div class="hero-fold" aria-hidden="true"></div>
+  <div class="hero-roll" id="heroRoll" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Handwoven in Kanchipuram since 1952</p>
+      <h1>Silk for the<br><span class="gold-text">woven divine.</span></h1>
+      <p class="hero-sub">Handwoven silk sarees from the temple looms of Kanchipuram, bordered in real zari.</p>
+      <div class="hero-ctas">
+        <a class="pill pill-red" href="#look">Try the look <span class="dot-arrow">↗</span></a>
+        <a class="pill pill-white" href="#rack">Browse the rack <span class="dot-arrow">↗</span></a>
+      </div>
+    </div>
+    <figure class="hero-photo arch-frame">
+      <img id="heroImg" src="optimized/hero-woman.jpg" alt="Woman wearing a magenta and violet silk Kanchipuram saree with gold zari border">
+      <figcaption id="heroCaption">Magenta Shot Silk</figcaption>
+    </figure>
+  </div>
+  <div class="hero-picker">
+    <div class="swatches" id="heroSwatches" role="tablist" aria-label="Choose a silk"></div>
+    <div class="hero-picker-info">
+      <h2 id="heroName">Magenta Shot Silk</h2>
+      <p><span id="heroDesc">Shot silk, magenta on violet</span> · <b id="heroPrice">₹29,800</b></p>
+      <div class="row-end">
+        <button class="circle-btn" id="heroWish" type="button" aria-label="Add hero saree to wishlist">♡</button>
+        <button class="pill pill-white" id="heroAdd" type="button">Add to bag <span class="plus">+</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="zari-border" aria-hidden="true"></div>
+</section>
+
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbonTrack"></div></div>
+
+<!-- 7. Six moods (prompt 7) -->
+<section id="moods" class="section white">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— The ARUVI archive, since 1952</p>
+      <h2>Six moods. <span class="shine">Timeless drapes.</span></h2>
+    </div>
+    <p class="head-note">Six windows, six silks. Tap a curtain<br>aside to see who is wearing it.</p>
+  </div>
+  <div class="moods" id="moodsGrid"></div>
+</section>
+
+<!-- 8. Try the Look (prompt 8) -->
+<section id="look" class="section white look-section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— Styled head to toe</p>
+      <h2>Try the <span class="shine">Look.</span></h2>
+    </div>
+    <p class="head-note">Point at a piece and the picture glides<br>closer to where she wears it.</p>
+  </div>
+  <div class="look-grid">
+    <div class="look-stage">
+      <button class="arrow-btn" id="lookPrev" type="button" aria-label="Previous look">←</button>
+      <figure class="look-photo arch-frame">
+        <img id="lookImg" src="optimized/hero-woman.jpg" alt="Woman wearing the selected full look">
+      </figure>
+      <button class="arrow-btn" id="lookNext" type="button" aria-label="Next look">→</button>
+      <div class="look-dots" id="lookDots"></div>
+    </div>
+    <div class="look-panel">
+      <h3 id="lookName">Magenta Shot Silk look</h3>
+      <p class="muted" id="lookMeta">Kanjivaram · Temple zari border</p>
+      <ul class="pieces" id="lookPieces"></ul>
+      <button class="pill pill-red big" id="lookAddAll" type="button">Add full look to bag <span>-10%</span></button>
+      <p class="fine">All six pieces together, priced in one place.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. One endless saree (prompt 9) -->
+<section id="muse" class="section dark theatre">
+  <div class="section-head light">
+    <div>
+      <p class="eyebrow eyebrow-light">— One endless saree</p>
+      <h2>The <span class="shine">Muse.</span></h2>
+    </div>
+    <p class="head-note">One saree runs through a dark theatre.<br>Drag it along — it never ends.</p>
+  </div>
+  <div class="muse-track-wrap">
+    <div class="muse-track" id="museTrack" tabindex="0" aria-label="Endless saree gallery, drag to move"></div>
+  </div>
+  <p class="muse-caption"><b id="museName">Wine-red temple weave</b> · <span id="musePrice">₹32,400</span></p>
+</section>
+
+<!-- 10. Find your forever saree (prompt 10) -->
+<section id="sarees" class="section warm">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— All sarees, one row</p>
+      <h2>Find your <span class="shine">forever saree.</span></h2>
+    </div>
+    <p class="head-note"><span id="sareeCount">12</span> silks to begin with.<br>Filter by kind, colour or price.</p>
+  </div>
+  <div class="filters" id="filters" aria-label="Saree filters"></div>
+  <div class="saree-grid" id="sareeGrid"></div>
+  <p class="fine center" id="sareeEmpty" hidden>No silk matches that choice yet — try a wider filter.</p>
+</section>
+
+<!-- 11. The Rack (prompt 11) -->
+<section id="rack" class="section white">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— On wooden hangers</p>
+      <h2>Every silk, <span class="shine">on the rail.</span></h2>
+    </div>
+    <p class="head-note">Brush along the rail and the clothes swing.<br>Tap one to take it off the rail.</p>
+  </div>
+  <div class="rack-filters" id="rackFilters"></div>
+  <div class="rail" id="rail" aria-label="Clothes rail"></div>
+  <p class="fine center">Demo rail: 12 pieces shown. The full ARUVI rail carries 25.</p>
+</section>
+
+<!-- 12. Silk, in motion — generated films (prompt 12) -->
+<section id="reels" class="section white reels-section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— The Muse reels · AI-generated films</p>
+      <h2>Silk, <span class="shine">in motion.</span></h2>
+    </div>
+    <div class="reel-controls">
+      <p class="head-note">Five drapes, filmed the way they are lived in.<br>These motion films were generated here from AI images (animated WebP). Tap the centre reel to watch it full screen.</p>
+      <div class="row-end">
+        <button class="circle-btn dark" id="reelPrev" type="button" aria-label="Previous reel">←</button>
+        <button class="circle-btn dark filled" id="reelPause" type="button" aria-label="Pause reel strip">❚❚</button>
+        <button class="circle-btn dark" id="reelNext" type="button" aria-label="Next reel">→</button>
+      </div>
+    </div>
+  </div>
+  <div class="reels-strip" id="reelsStrip" tabindex="0" aria-label="Film strip"></div>
+</section>
+
+<!-- 13. Bridal collection (prompt 13) -->
+<section id="bridal" class="section bridal">
+  <div class="bridal-inner">
+    <div class="bridal-copy">
+      <p class="eyebrow eyebrow-light">— For the muhurtham, and every vow after</p>
+      <h2>The Bridal<br><span class="shine-light">Collection.</span></h2>
+      <p>Carry the flame. Touch a lamp and its bride steps into the light.</p>
+      <p class="lamp-status"><span id="lampDots"></span> <b id="lampCount">0 of 7 lamps lit</b></p>
+    </div>
+    <figure class="bridal-photo">
+      <img src="optimized/bride.jpg" alt="Bride in deep red silk under a marigold arch in a temple corridor">
+    </figure>
+    <div class="bridal-info">
+      <h3 id="brideName">Arakku Nischayam Silk</h3>
+      <p id="brideMeta">Kanjivaram · Temple border</p>
+      <p class="bride-price" id="bridePrice">₹38,700</p>
+      <div class="row-start">
+        <button class="pill pill-red" id="brideAdd" type="button">Add to bag <span class="plus">+</span></button>
+        <button class="circle-btn light" id="brideWish" type="button" aria-label="Add bridal saree to wishlist">♡</button>
+      </div>
+    </div>
+  </div>
+  <div class="lamps" id="lamps" aria-label="Brass lamps"></div>
+</section>
+
+<!-- 14. The Loom (prompt 14) -->
+<section id="loom" class="section warm loom-section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">— Handwoven, one saree at a time</p>
+      <h2>Weave <span class="shine">your own.</span></h2>
+    </div>
+    <p class="head-note">Pick three silks — border, body, pallu —<br>and watch the cloth remember each row.</p>
+  </div>
+  <div class="loom-grid">
+    <div class="loom-cloth-wrap">
+      <div class="loom-beam" aria-hidden="true"></div>
+      <div class="woven" id="woven" aria-label="Your woven saree preview">
+        <div class="woven-pallu" id="wovenPallu"></div>
+        <div class="woven-body" id="wovenBody"></div>
+        <div class="woven-border" id="wovenBorder"></div>
+      </div>
+      <div class="loom-steps" id="loomSteps"></div>
+    </div>
+    <div class="loom-panel">
+      <h3 id="loomStepTitle">1 · Choose the border silk</h3>
+      <p class="muted" id="loomStepHint">The edge that frames everything.</p>
+      <div class="loom-swatches" id="loomSwatches"></div>
+      <div class="loom-result" id="loomResult">
+        <p>Your saree</p>
+        <h4 id="loomName">Not woven yet</h4>
+        <p class="bride-price" id="loomPrice">—</p>
+      </div>
+      <div class="row-start">
+        <button class="pill pill-red" id="loomAdd" type="button" disabled>Add woven saree to bag +</button>
+        <button class="pill pill-outline" id="loomReset" type="button">Start again</button>
+      </div>
+      <p class="fine">Every row remembers its silk, so a change travels down the cloth — then the finished saree lifts off the loom.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 15. Footer (prompt 15) -->
+<footer class="footer silk-bg" style="--s1:#6e1423;--s2:#4a0d1a;--s3:#2a0a12">
+  <div class="footer-silk">
+    <p class="footer-stitch" aria-label="ARUVI">ARUVI</p>
+    <p class="footer-tag">Silk for the woven divine — since 1952</p>
+    <div class="footer-links">
+      <div><h4>Shop</h4><a href="#sarees">All sarees</a><a href="#rack">The Rack</a><a href="#bridal">Bridal</a><a href="#loom">The Loom</a></div>
+      <div><h4>Visit</h4><p>Temple loom lane<br>Kanchipuram, Tamil Nadu</p><p>Open Tue–Sun · 10–7</p></div>
+      <div><h4>House notes</h4><a href="#moods">Six moods</a><a href="#look">Try the look</a><a href="#reels">Films</a></div>
+      <form id="newsForm"><h4>Letter from the loom</h4>
+        <label class="visually-hidden" for="newsEmail">Email</label>
+        <input id="newsEmail" type="email" required placeholder="you@example.com">
+        <button class="pill pill-white" type="submit">Join →</button>
+      </form>
+    </div>
+    <p class="footer-fine">ARUVI is a demo brand. Names, prices and history were made up for this build.<br>
+    Built as a working version following the prompts &amp; pseudocode in <a href="https://github.com/alagappan567/aruvi-saree" target="_blank" rel="noreferrer">alagappan567/aruvi-saree</a> · See <a href="BUILD_NOTES.md">BUILD_NOTES.md</a> for what is possible, what was adapted, and how the films were generated.</p>
+  </div>
+</footer>
+
+<!-- 12b. Film player overlay -->
+<div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Film player">
+  <button class="player-close circle-btn" id="playerClose" type="button" aria-label="Close film">✕</button>
+  <figure class="player-frame">
+    <!-- Generated motion film: animated WebP created from AI stills -->
+    <img id="playerImg" src="" alt="Playing generated saree film">
+    <figcaption>
+      <span class="reel-tag" id="playerTag">REEL 01</span>
+      <h3 id="playerTitle">Magenta Shot</h3>
+      <p id="playerMeta">Lamp room, Kanchipuram</p>
+      <div class="player-bar"><i id="playerBarFill"></i></div>
+      <p class="fine light">Generated film · animated WebP made from an AI image in this workspace. Tap sides for next / previous.</p>
+    </figcaption>
+    <button class="player-side left" id="playerPrev" type="button" aria-label="Previous film">‹</button>
+    <button class="player-side right" id="playerNext" type="button" aria-label="Next film">›</button>
+  </figure>
+</div>
+
+<!-- 11b. Rack detail modal -->
+<div id="rackModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Garment detail">
+  <div class="modal-card">
+    <button class="circle-btn dark modal-close" id="rackClose" type="button" aria-label="Close garment detail">✕</button>
+    <figure class="modal-media arch-frame"><img id="rackImg" src="" alt="Selected garment"></figure>
+    <div class="modal-info">
+      <h3 id="rackName">Saree</h3>
+      <p class="muted" id="rackMeta"></p>
+      <div class="side-toggle" role="tablist" aria-label="Front or back">
+        <button type="button" id="rackFrontBtn" class="active">Front</button>
+        <button type="button" id="rackBackBtn">Back</button>
+      </div>
+      <p class="fine" id="rackDesc"></p>
+      <p>Size</p>
+      <div class="sizes" id="rackSizes"></div>
+      <p class="bride-price" id="rackPrice"></p>
+      <button class="pill pill-red" id="rackAdd" type="button">Add to bag +</button>
+    </div>
+  </div>
+</div>
+
+<!-- 19. One bag for the whole page (prompt 16/19) -->
+<aside id="bagDrawer" class="bag-drawer" aria-label="Shopping bag" hidden>
+  <div class="bag-head"><h3>Your bag</h3><button class="circle-btn dark" id="bagClose" type="button" aria-label="Close bag">✕</button></div>
+  <ul id="bagItems"></ul>
+  <p class="fine" id="bagEmpty">Your bag is empty. Every “Add to bag” on this page lands here.</p>
+  <div class="bag-foot">
+    <p>Subtotal <b id="bagTotal">₹0</b></p>
+    <button class="pill pill-red big" id="checkoutBtn" type="button">Checkout</button>
+  </div>
+</aside>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
