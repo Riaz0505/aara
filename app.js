@@ -530,14 +530,14 @@ const litLamps = new Set([0]);
 
 /* ---------- the loom (prompt 14 / pseudocode 17) ---------- */
 const LOOM_COLOURS = [
-  { name:"Kumkum Red", c1:"#b91c1c", c2:"#7f1d1d", add:2200 },
-  { name:"Magenta", c1:"#a1126d", c2:"#6d1bb0", add:2600 },
-  { name:"Marigold", c1:"#f59e0b", c2:"#b45309", add:1800 },
-  { name:"Peacock Teal", c1:"#0d9488", c2:"#134e4a", add:2100 },
-  { name:"Emerald", c1:"#16a34a", c2:"#14532d", add:2000 },
-  { name:"Royal Violet", c1:"#7c3aed", c2:"#4c1d95", add:2400 },
-  { name:"Antique Gold", c1:"#ca8a04", c2:"#854d0e", add:3400 },
-  { name:"Ivory", c1:"#e7e5e4", c2:"#a8a29e", add:1900 },
+  { name:"Kumkum Red", c1:"#b91c1c", c2:"#7f1d1d", add:2200, filt:"hue-rotate(35deg) saturate(1.3)" },
+  { name:"Magenta", c1:"#a1126d", c2:"#6d1bb0", add:2600, filt:"hue-rotate(0deg)" },
+  { name:"Marigold", c1:"#f59e0b", c2:"#b45309", add:1800, filt:"hue-rotate(83deg) sepia(.35) saturate(2.1)" },
+  { name:"Peacock Teal", c1:"#0d9488", c2:"#134e4a", add:2100, filt:"hue-rotate(-140deg) saturate(1.25)" },
+  { name:"Emerald", c1:"#16a34a", c2:"#14532d", add:2000, filt:"hue-rotate(-172deg) saturate(1.25)" },
+  { name:"Royal Violet", c1:"#7c3aed", c2:"#4c1d95", add:2400, filt:"hue-rotate(-50deg) saturate(1.25)" },
+  { name:"Antique Gold", c1:"#ca8a04", c2:"#854d0e", add:3400, filt:"hue-rotate(92deg) sepia(.55) saturate(1.9) brightness(1.06)" },
+  { name:"Ivory", c1:"#e7e5e4", c2:"#a8a29e", add:1900, filt:"hue-rotate(-18deg) sepia(.85) saturate(.55) brightness(1.35)" },
 ];
 const LOOM_STEPS = [
   { key:"border", title:"1 · Choose the border silk", hint:"The edge that frames everything.", vars:["--border1","--border2"] },
@@ -585,6 +585,7 @@ let loomStep = 0; const loomChoice = [null, null, null];
     const step = LOOM_STEPS[loomStep];
     loomChoice[loomStep] = col;
     woven.style.setProperty(step.vars[0], col.c1); woven.style.setProperty(step.vars[1], col.c2);
+    { const bandEl = step.key==="border" ? $("#wovenBorder") : step.key==="body" ? $("#wovenBody") : $("#wovenPallu"); if (bandEl) bandEl.style.filter = col.filt || ""; }
     woven.classList.remove("weaving"); void woven.offsetWidth; woven.classList.add("weaving");
     if (loomChoice.every(Boolean) && loomStep === 2) loomStep = 3; else loomStep = Math.min(2, loomStep + 1);
     if (loomChoice.every(Boolean)) loomStep = 3;

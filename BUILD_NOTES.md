@@ -164,6 +164,18 @@ Note (V6 correction): Desktop+Mobile frames display section was removed
 per user — website only, opening animation inside the site kept.
 Promo GIF/MP4 remain as repo assets only, not shown on the site.
 
+## V8 loom quality + smooth GIF-style opening (user screenshot: loom looked like a flat diagram)
+
+- **Loom cloth:** CSS dot/stripe patterns removed. Border/body/pallu now use
+  the **photographic magenta shot-silk texture**; choosing a silk colour
+  hue-shifts that band's real texture (Kumkum/Magenta/Marigold/Teal/Emerald/
+  Violet/Gold/Ivory filter map in `LOOM_COLOURS`), with woven-row texture,
+  gold zari stripes on the border, and a slow moving sheen — like real silk
+  moving on the loom. Wooden frame thinned so cloth fills the loom.
+- **Opening (like inside the user's GIF):** straight thread replaced with a
+  **wavy stitched thread** that draws itself across the screen; logo plaque
+  flies up/fades as the silk leaves, smoother exit.
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok

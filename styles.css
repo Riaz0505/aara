@@ -537,3 +537,23 @@ h3{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800}
 @keyframes partR{to{transform:translateX(104%)}}
 .cloth-play .cloth-panels{animation:clothGone .18s .95s forwards}
 @keyframes clothGone{to{opacity:0;visibility:hidden}}
+
+/* ===== V8: loom = real silk (not diagram) + smooth GIF-style opening ===== */
+/* opening: wavy stitched thread draws across, logo flies up as silk leaves */
+.thread-svg{position:absolute;left:0;top:33%;width:100%;height:120px;overflow:visible;z-index:1}
+.thread-svg path{stroke-dasharray:1400;stroke-dashoffset:1400;animation:drawThread 1.3s ease forwards}
+@keyframes drawThread{to{stroke-dashoffset:0}}
+#opening.leave .crest{transform:translateY(-36px);opacity:0;transition:.65s ease}
+.crest{transition:transform .65s ease,opacity .65s ease}
+/* loom cloth: photographic silk texture, colour via filter, woven rows + moving sheen */
+.woven{width:100% !important;height:484px}
+.woven-body,.woven-pallu,.woven-border{position:relative;overflow:hidden;transition:filter .7s ease}
+.woven-body{background-image:url("assets/silk/silk-magenta-texture.jpg") !important;background-size:cover;background-position:center}
+.woven-pallu{background-image:url("assets/silk/silk-magenta-texture.jpg") !important;background-size:cover;background-position:center 30%;filter:sepia(.5) saturate(1.8) hue-rotate(8deg)}
+.woven-border{background-image:url("assets/silk/silk-magenta-texture.jpg") !important;background-size:cover;background-position:center 70%;filter:hue-rotate(92deg) sepia(.55) saturate(1.9) brightness(1.06)}
+.woven-body::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 5px);pointer-events:none}
+.woven-border::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(240,210,130,.5) 0 7px,transparent 7px 15px);pointer-events:none}
+.woven-body::after,.woven-pallu::after,.woven-border::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.24) 50%,transparent 64%);background-size:230% 100%;animation:loomSheen 5.5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes loomSheen{from{background-position:125% 0}to{background-position:-65% 0}}
+/* thinner wooden frame so cloth fills the loom */
+.loom-cloth-wrap{padding:12px 12px 16px !important;background:linear-gradient(90deg,#5e3c14,#7a4a21 18%,#5e3c14 50%,#7a4a21 82%,#5e3c14) !important}
