@@ -12,8 +12,10 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 const bag = [], wishlist = new Set();
-function addToBag(name, price, note = ""){
-  bag.push({ name, price, note, id: Date.now() + Math.random() });
+function addToBag(name, price, note = "", qty = 1){
+  const ex = bag.find(i => i.name === name && i.note === note);
+  if (ex) ex.qty = (ex.qty || 1) + qty;
+  else bag.push({ name, price, note, qty, id: Date.now() + Math.random() });
   renderBag(); toast(`Added to bag — ${name}`);
   const b = $("#bagCount"); b.animate([{transform:"scale(1.6)"},{transform:"scale(1)"}], {duration:350});
 }
@@ -25,29 +27,35 @@ function toggleWish(name){
   $$(`[data-wish="${esc(name)}"]`).forEach(b => b.classList.toggle("on", wishlist.has(name)));
 }
 function renderBag(){
-  $("#bagCount").textContent = bag.length;
+  $("#bagCount").textContent = bag.reduce((a,i) => a + (i.qty || 1), 0);
   const ul = $("#bagItems"); ul.innerHTML = "";
   bag.forEach(item => {
     const li = document.createElement("li");
-    li.innerHTML = `<span><b></b><small></small></span><span><b class="amt"></b> <button class="rm" aria-label="Remove">✕</button></span>`;
+    li.innerHTML = `<span><b></b><small></small><span class="qty-mini"><button class="minus" aria-label="Decrease">−</button><b class="q"></b><button class="plus" aria-label="Increase">+</button></span></span><span><b class="amt"></b> <button class="rm" aria-label="Remove">✕</button></span>`;
     li.querySelector("b").textContent = item.name;
     li.querySelector("small").textContent = item.note || "ARUVI demo silk";
-    li.querySelector(".amt").textContent = inr(item.price);
+    li.querySelector(".q").textContent = item.qty || 1;
+    li.querySelector(".amt").textContent = inr(item.price * (item.qty || 1));
+    li.querySelector(".plus").onclick = () => { item.qty = (item.qty || 1) + 1; renderBag(); };
+    li.querySelector(".minus").onclick = () => { item.qty = (item.qty || 1) - 1; if (item.qty < 1) bag.splice(bag.indexOf(item),1); renderBag(); };
     li.querySelector(".rm").onclick = () => { bag.splice(bag.indexOf(item),1); renderBag(); };
     ul.appendChild(li);
   });
   $("#bagEmpty").hidden = bag.length > 0;
-  $("#bagTotal").textContent = inr(bag.reduce((s,i) => s + i.price, 0));
+  const tot = bag.reduce((a,i) => a + i.price * (i.qty || 1), 0);
+  $("#bagTotal").textContent = inr(tot);
+  const hint = $("#bagShipHint"); if (hint) hint.innerHTML = tot >= 999 ? "✓ <b>Free shipping unlocked</b>" : `Add <b>${inr(999 - tot)}</b> more for free shipping`;
 }
 $("#bagBtn").onclick = () => $("#bagDrawer").hidden = false;
 $("#bagClose").onclick = () => $("#bagDrawer").hidden = true;
 $("#wishBtn").onclick = () => toast(wishlist.size ? `Wishlist: ${[...wishlist].join(" · ")}` : "Wishlist is empty — tap ♡ on any saree");
-$("#checkoutBtn").onclick = () => toast(bag.length ? `Demo checkout — ${bag.length} item(s), ${$("#bagTotal").textContent}. No payment taken.` : "Your bag is empty");
+$("#checkoutBtn").onclick = () => { if (!bag.length) return toast("Your bag is empty"); $("#bagDrawer").hidden = true; openCheckout(); };
 
 /* ---------- opening (prompt 4) ---------- */
 (function opening(){
   const el = $("#opening"); if (!el || reduced) { el?.remove(); return; }
   let y = 1900; const counter = setInterval(() => { y += 4; if (y >= 1952){ y = 1952; clearInterval(counter); } $("#yearCounter").textContent = y; }, 40);
+  setTimeout(() => el.classList.add("silk-down"), 1450);
   const finish = () => { el.classList.add("leave"); setTimeout(() => el.remove(), 950); };
   $("#skipOpening").onclick = finish;
   setTimeout(finish, 2900);
@@ -102,6 +110,8 @@ let heroIdx = 0, heroTouched = false;
     $("#heroDesc").textContent = s.desc; $("#heroPrice").textContent = inr(s.price);
     $$(".swatch", wrap).forEach((b,j) => b.classList.toggle("active", j === i));
   }
+  $("#heroPrev").onclick = () => { heroTouched = true; setSilk((heroIdx - 1 + SILKS.length) % SILKS.length); };
+  $("#heroNext").onclick = () => { heroTouched = true; setSilk((heroIdx + 1) % SILKS.length); };
   $("#heroAdd").onclick = () => addToBag(SILKS[heroIdx].name, SILKS[heroIdx].price, SILKS[heroIdx].desc);
   $("#heroWish").dataset.wish = ""; $("#heroWish").onclick = e => { toggleWish(SILKS[heroIdx].name); e.currentTarget.classList.toggle("on", wishlist.has(SILKS[heroIdx].name)); };
   // auto-show each silk once until touched (prompt 6)
@@ -169,9 +179,17 @@ let lookIdx = 0;
       ul.appendChild(li);
     });
     $$("button", dots).forEach((b,j) => b.classList.toggle("active", j === lookIdx));
+    $$("#lookLineup button").forEach((b,j) => b.classList.toggle("active", j === lookIdx));
   }
   $("#lookPrev").onclick = () => setLook(lookIdx - 1);
   $("#lookNext").onclick = () => setLook(lookIdx + 1);
+  LOOKS.forEach((L,i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.setAttribute("aria-label", "Bring " + L.name + " forward");
+    b.innerHTML = `<img src="${L.img}" alt="${L.name}" loading="lazy">`;
+    b.onclick = () => setLook(i);
+    $("#lookLineup").appendChild(b);
+  });
   $("#lookAddAll").onclick = () => {
     const L = LOOKS[lookIdx], total = Math.round(L.pieces.reduce((s,p) => s + p[1], 0) * 0.9);
     addToBag(L.name + " (full look −10%)", total, L.pieces.map(p => p[0]).join(" · "));
@@ -199,6 +217,11 @@ const MUSE = [
     const mid = track.scrollLeft + track.clientWidth / 2; let best = null, bd = 1e9;
     $$(".muse-card", track).forEach(c => { const d = Math.abs(c.offsetLeft + c.clientWidth/2 - mid); if (d < bd){ bd = d; best = c; } });
     $$(".muse-card", track).forEach(c => c.classList.toggle("center", c === best));
+    $$(".muse-card", track).forEach(c => {
+      const d = (c.offsetLeft + c.clientWidth/2) - mid;
+      const k = Math.min(Math.abs(d) / 520, 1);
+      c.style.transform = c.classList.contains("center") ? "" : `translateY(${k * 34}px) rotate(${(d / 46).toFixed(1)}deg) scale(${1 - k * 0.14})`;
+    });
     if (best){ $("#museName").textContent = best.dataset.name; $("#musePrice").textContent = inr(+best.dataset.price); }
   }
   track.addEventListener("scroll", () => requestAnimationFrame(markCenter), { passive:true });
@@ -227,15 +250,29 @@ const SAREES = [
   { name:"Marina Hand-block Cotton", kind:"Cotton", colour:"Blue", price:18600, img:"optimized/mood-woman.jpg", pos:"50% 55%" },
   { name:"Ivory Zari Signature", kind:"Kanjivaram", colour:"Gold", price:33600, img:"optimized/hero-woman.jpg", pos:"48% 45%" },
 ];
+SAREES.push(...[
+  ["Temple Magenta Silk","Kanjivaram","Magenta",31900,"optimized/hero-woman.jpg","40% 25%"],
+  ["Emerald Banarasi Silk","Banarasi","Green",33900,"optimized/silk-hanging.jpg","50% 40%"],
+  ["Golden Tissue Bridal","Tissue","Gold",36800,"optimized/bride.jpg","50% 30%"],
+  ["Rose Kanjivaram Silk","Kanjivaram","Pink",29400,"optimized/silk-hanging.jpg","45% 55%"],
+  ["Peacock Border Silk","Kanjivaram","Teal",30600,"optimized/silk-hanging.jpg","55% 45%"],
+  ["Charcoal Katan Banarasi","Banarasi","Black",35900,"optimized/silk-hanging.jpg","50% 65%"],
+  ["Ivory Tissue Silk","Tissue","Gold",32700,"optimized/silk-hanging.jpg","40% 70%"],
+  ["Rust Handloom Cotton","Cotton","Orange",19800,"optimized/silk-hanging.jpg","60% 35%"],
+  ["Indigo Hand-block Cotton","Cotton","Blue",20400,"optimized/silk-hanging.jpg","50% 25%"],
+  ["Crimson Muhurtham Silk","Bridal","Red",39800,"optimized/bride.jpg","45% 35%"],
+  ["Jade Pachai Silk","Kanjivaram","Green",31200,"optimized/look-teal.jpg","55% 35%"],
+  ["Wine Banarasi Heirloom","Banarasi","Violet",37200,"optimized/hero-woman.jpg","52% 40%"],
+].map(a => ({ name:a[0], kind:a[1], colour:a[2], price:a[3], img:a[4], pos:a[5] })));
 const PRICE_BANDS = ["All prices","Under ₹25,000","₹25,000–₹35,000","Above ₹35,000"];
-const filters = { kind:"All", colour:"All", price:"All prices" };
+const filters = { kind:"All", colour:"All", price:"All prices", search:"", sort:"featured" };
 function priceOk(s, band = filters.price){
   if (band === "Under ₹25,000") return s.price < 25000;
   if (band === "₹25,000–₹35,000") return s.price >= 25000 && s.price <= 35000;
   if (band === "Above ₹35,000") return s.price > 35000;
   return true;
 }
-function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind) && (f.colour === "All" || s.colour === f.colour) && priceOk(s, f.price); }
+function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind) && (f.colour === "All" || s.colour === f.colour) && priceOk(s, f.price) && (!f.search || (s.name + " " + s.kind + " " + s.colour).toLowerCase().includes(f.search)); }
 (function sarees(){
   const groups = [["kind","Kind"],["colour","Colour"],["price","Price"]];
   const host = $("#filters");
@@ -257,13 +294,16 @@ function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind)
         const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (filters[key] === opt ? " active" : "");
         b.textContent = opt; b.disabled = count === 0 && filters[key] !== opt;
         if (b.disabled) b.title = "No saree matches that combination";
-        b.onclick = () => { filters[key] = opt; renderFilters(); renderGrid(); };
+        b.onclick = () => { filters[key] = opt; renderFilters(); renderGrid(); markArc(); };
         g.appendChild(b);
       });
     });
   }
   function renderGrid(){
-    const list = SAREES.filter(s => matches(s));
+    let list = SAREES.filter(s => matches(s));
+    if (filters.sort === "low") list = [...list].sort((a,b) => a.price - b.price);
+    if (filters.sort === "high") list = [...list].sort((a,b) => b.price - a.price);
+    if (filters.sort === "name") list = [...list].sort((a,b) => a.name.localeCompare(b.name));
     $("#sareeCount").textContent = list.length;
     $("#sareeEmpty").hidden = list.length > 0;
     const grid = $("#sareeGrid"); grid.innerHTML = "";
@@ -274,12 +314,24 @@ function matches(s, f = filters){ return (f.kind === "All" || s.kind === f.kind)
         <div class="saree-meta"><span>${s.colour} · ${s.kind}</span><b>${inr(s.price)}</b></div>
         <div class="saree-actions"><button class="pill add" type="button">Add to bag +</button>
         <button class="wish-toggle ${wishlist.has(s.name) ? "on" : ""}" data-wish="${s.name}" type="button" aria-label="Wishlist ${s.name}">♡</button></div></div>`;
+      card.querySelector(".img-wrap").onclick = () => openQuick(s);
       card.querySelector(".add").onclick = () => addToBag(s.name, s.price, `${s.kind} · ${s.colour}`);
       card.querySelector(".wish-toggle").onclick = e => { toggleWish(s.name); e.currentTarget.textContent = wishlist.has(s.name) ? "♥" : "♡"; };
       grid.appendChild(card);
     });
   }
-  renderFilters(); renderGrid();
+  const gridEl = $("#sareeGrid");
+  function markArc(){
+    const mid = gridEl.scrollLeft + gridEl.clientWidth / 2; let best = null, bd = 1e9;
+    $$(".saree-card", gridEl).forEach(c => { const d = Math.abs(c.offsetLeft + c.clientWidth/2 - mid); if (d < bd){ bd = d; best = c; } });
+    $$(".saree-card", gridEl).forEach(c => c.classList.toggle("arc-center", c === best));
+  }
+  gridEl.addEventListener("scroll", () => requestAnimationFrame(markArc), { passive:true });
+  $("#arcPrev").onclick = () => gridEl.scrollBy({ left:-560, behavior:"smooth" });
+  $("#arcNext").onclick = () => gridEl.scrollBy({ left:560, behavior:"smooth" });
+  $("#sareeSearch").addEventListener("input", e => { filters.search = e.target.value.trim().toLowerCase(); renderGrid(); markArc(); });
+  $("#sareeSort").addEventListener("change", e => { filters.sort = e.target.value; renderGrid(); markArc(); });
+  renderFilters(); renderGrid(); markArc();
 })();
 
 /* ---------- the rack (prompt 11 / pseudocode 14) ---------- */
@@ -360,7 +412,7 @@ const REELS = [
   { tag:"REEL 04", dur:"0:17", title:"Kaali Banarasi", meta:"Studio, Varanasi red", img:"optimized/hero-woman.jpg", film:"assets/reels/reel-04-violet.webp", kind:"BANARASI KATAN" },
   { tag:"REEL 05", dur:"0:38", title:"Marina Morning", meta:"Mylapore to the sea", img:"optimized/mood-woman.jpg", film:"assets/reels/reel-05-marigold.webp", kind:"HAND-BLOCK COTTON" },
 ];
-let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0;
+let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn = true, playerSoundOn = false;
 (function reels(){
   const strip = $("#reelsStrip");
   REELS.forEach((r,i) => {
@@ -406,10 +458,22 @@ function openPlayer(i){
   $("#playerTag").textContent = "● " + r.tag + " · " + r.kind;
   $("#playerTitle").textContent = r.title; $("#playerMeta").textContent = r.meta;
   p.hidden = false; document.body.style.overflow = "hidden";
+  playerOn = true; $("#playerPlay").textContent = "❚❚ Pause film";
   let pct = 0; clearInterval(playerTimer);
-  playerTimer = setInterval(() => { pct = (pct + 1) % 101; $("#playerBarFill").style.width = pct + "%"; }, 120);
+  playerTimer = setInterval(() => { if (!playerOn) return; pct = (pct + 1) % 101; $("#playerBarFill").style.width = pct + "%"; }, 120);
 }
 function closePlayer(){ const p = $("#player"); p.hidden = true; document.body.style.overflow = ""; clearInterval(playerTimer); $("#playerImg").src = ""; }
+$("#playerPlay").onclick = e => {
+  playerOn = !playerOn;
+  $("#playerImg").src = playerOn ? REELS[playerIdx].film : REELS[playerIdx].img;
+  e.currentTarget.textContent = playerOn ? "❚❚ Pause film" : "▶ Play film";
+};
+$("#playerSound").onclick = e => {
+  playerSoundOn = !playerSoundOn;
+  e.currentTarget.setAttribute("aria-pressed", playerSoundOn);
+  e.currentTarget.textContent = playerSoundOn ? "🔊 Sound on" : "🔇 Sound off";
+  toast(playerSoundOn ? "Demo film: audio is simulated (animated WebP has no sound track)" : "Sound off");
+};
 $("#playerClose").onclick = closePlayer;
 $("#playerNext").onclick = () => openPlayer((playerIdx + 1) % REELS.length);
 $("#playerPrev").onclick = () => openPlayer((playerIdx - 1 + REELS.length) % REELS.length);
@@ -443,6 +507,7 @@ const litLamps = new Set([0]);
   });
   function renderLamps(){
     $("#lampCount").textContent = `${litLamps.size} of 7 lamps lit`;
+    const glow = $("#bridalGlow"); if (glow) glow.style.opacity = 0.14 + (litLamps.size / 7) * 0.8;
     [...dots.children].forEach((d,i) => d.style.opacity = litLamps.has(i) ? 1 : .25);
   }
   renderLamps();
@@ -523,10 +588,64 @@ let loomStep = 0; const loomChoice = [null, null, null];
   render();
 })();
 
+/* ---------- ecommerce: quick view + checkout ---------- */
+let quickItem = null, quickQtyN = 1, quickOpt = { label:"Saree only", add:0 };
+const QUICK_OPTS = [ { label:"Saree only", add:0 }, { label:"With blouse piece", add:1200 }, { label:"Blouse stitching", add:2700 } ];
+function quickUnit(){ return quickItem ? quickItem.price + quickOpt.add : 0; }
+function renderQuick(){
+  $("#quickQty").textContent = quickQtyN;
+  $("#quickPrice").textContent = inr(quickUnit() * quickQtyN) + (quickQtyN > 1 ? ` (${inr(quickUnit())} each)` : "");
+}
+function openQuick(s){
+  quickItem = s; quickQtyN = 1; quickOpt = QUICK_OPTS[0];
+  $("#quickImg").src = s.img; $("#quickKind").textContent = s.kind + " · " + s.colour;
+  $("#quickName").textContent = s.name;
+  $("#quickMeta").textContent = `${s.kind} weave · ${s.colour} · Handwoven demo silk`;
+  $("#quickDesc").textContent = `${s.name} — a ${s.colour.toLowerCase()} ${s.kind.toLowerCase()} silk from our demo loom, with a woven zari-style border. Choose how you want it finished below.`;
+  const host = $("#quickSizes"); host.innerHTML = "";
+  QUICK_OPTS.forEach(o => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "size-btn" + (o === quickOpt ? " active" : "");
+    b.textContent = o.label + (o.add ? ` +${inr(o.add)}` : "");
+    b.onclick = () => { quickOpt = o; $$(".size-btn", host).forEach(x => x.classList.remove("active")); b.classList.add("active"); renderQuick(); };
+    host.appendChild(b);
+  });
+  $("#quickWish").textContent = wishlist.has(s.name) ? "♥" : "♡";
+  renderQuick();
+  $("#quickModal").hidden = false;
+}
+$("#quickClose").onclick = () => $("#quickModal").hidden = true;
+$("#quickModal").addEventListener("click", e => { if (e.target.id === "quickModal") $("#quickModal").hidden = true; });
+$("#quickPlus").onclick = () => { quickQtyN = Math.min(9, quickQtyN + 1); renderQuick(); };
+$("#quickMinus").onclick = () => { quickQtyN = Math.max(1, quickQtyN - 1); renderQuick(); };
+$("#quickWish").onclick = e => { if (!quickItem) return; toggleWish(quickItem.name); e.currentTarget.textContent = wishlist.has(quickItem.name) ? "♥" : "♡"; };
+$("#quickAdd").onclick = () => { if (!quickItem) return; addToBag(quickItem.name, quickUnit(), `${quickItem.kind} · ${quickItem.colour} · ${quickOpt.label}`, quickQtyN); $("#quickModal").hidden = true; };
+
+function bagTotal(){ return bag.reduce((a,i) => a + i.price * (i.qty || 1), 0); }
+function openCheckout(){
+  const tot = bagTotal(), ship = tot >= 999 || tot === 0 ? 0 : 79;
+  $("#coItems").textContent = bag.reduce((a,i) => a + (i.qty || 1), 0) + " item(s)";
+  $("#coShip").textContent = ship === 0 ? "Free" : inr(ship);
+  $("#coTotal").textContent = inr(tot + ship);
+  $("#checkoutForm").hidden = false; $("#orderSuccess").hidden = true;
+  $("#checkoutModal").hidden = false;
+}
+$("#checkoutClose").onclick = () => $("#checkoutModal").hidden = true;
+$("#checkoutModal").addEventListener("click", e => { if (e.target.id === "checkoutModal") $("#checkoutModal").hidden = true; });
+$("#checkoutForm").onsubmit = e => {
+  e.preventDefault();
+  const tot = bagTotal(), ship = tot >= 999 ? 0 : 79;
+  $("#successName").textContent = ($("#coName").value.trim().split(" ")[0] || "friend");
+  $("#orderId").textContent = "#ARUVI-" + String(Date.now()).slice(-6);
+  $("#successMeta").textContent = `${bag.reduce((a,i)=>a+(i.qty||1),0)} item(s) · ${inr(tot + ship)} · ${$("#coPay").value} · ${$("#coAddr").value.trim()}`;
+  $("#checkoutForm").hidden = true; $("#orderSuccess").hidden = false;
+  bag.length = 0; renderBag();
+};
+$("#successClose").onclick = () => $("#checkoutModal").hidden = true;
+
 /* ---------- footer + keys ---------- */
 $("#newsForm").onsubmit = e => { e.preventDefault(); toast("Welcome to the Letter from the Loom (demo)"); e.target.reset(); };
 addEventListener("keydown", e => {
-  if (e.key === "Escape"){ closePlayer(); $("#rackModal").hidden = true; $("#bagDrawer").hidden = true; }
+  if (e.key === "Escape"){ closePlayer(); $("#rackModal").hidden = true; $("#bagDrawer").hidden = true; $("#quickModal").hidden = true; $("#checkoutModal").hidden = true; }
   if (!$("#player").hidden){ if (e.key === "ArrowRight") $("#playerNext").click(); if (e.key === "ArrowLeft") $("#playerPrev").click(); }
 });
 renderBag();

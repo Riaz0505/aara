@@ -14,6 +14,7 @@
 
 <!-- 4. Opening: stitched logo (prompt 4) -->
 <div id="opening" aria-hidden="true">
+  <div class="opening-silk" aria-hidden="true"><span>ARUVI · KANCHIPURAM SILKS · ESTD 1952 · ARUVI · KANCHIPURAM SILKS</span></div>
   <div class="thread"></div>
   <div class="crest">
     <div class="crest-letters"><span>A</span><span>R</span><span>U</span><span>V</span><span>I</span></div>
@@ -52,19 +53,23 @@
   <div class="hero-fold" aria-hidden="true"></div>
   <div class="hero-roll" id="heroRoll" aria-hidden="true"></div>
   <div class="hero-inner">
+    <h1 class="hero-headline" aria-label="Silk for the woven divine.">
+      <span class="hw hw-l">Silk</span><span class="hw hw-r">woven</span>
+      <span class="hw hw-l">for the</span><span class="hw hw-r">divine.</span>
+    </h1>
+    <figure class="hero-photo arch-frame">
+      <img id="heroImg" src="optimized/hero-woman.jpg" alt="Woman wearing a magenta and violet silk Kanchipuram saree with gold zari border">
+      <figcaption id="heroCaption">Magenta Shot Silk</figcaption>
+    </figure>
     <div class="hero-copy">
-      <p class="eyebrow eyebrow-light">Handwoven in Kanchipuram since 1952</p>
-      <h1>Silk for the<br><span class="gold-text">woven divine.</span></h1>
       <p class="hero-sub">Handwoven silk sarees from the temple looms of Kanchipuram, bordered in real zari.</p>
       <div class="hero-ctas">
         <a class="pill pill-red" href="#look">Try the look <span class="dot-arrow">↗</span></a>
         <a class="pill pill-white" href="#rack">Browse the rack <span class="dot-arrow">↗</span></a>
       </div>
     </div>
-    <figure class="hero-photo arch-frame">
-      <img id="heroImg" src="optimized/hero-woman.jpg" alt="Woman wearing a magenta and violet silk Kanchipuram saree with gold zari border">
-      <figcaption id="heroCaption">Magenta Shot Silk</figcaption>
-    </figure>
+    <button class="hero-nav prev" id="heroPrev" type="button" aria-label="Previous silk">‹</button>
+    <button class="hero-nav next" id="heroNext" type="button" aria-label="Next silk">›</button>
   </div>
   <div class="hero-picker">
     <div class="swatches" id="heroSwatches" role="tablist" aria-label="Choose a silk"></div>
@@ -111,6 +116,7 @@
       </figure>
       <button class="arrow-btn" id="lookNext" type="button" aria-label="Next look">→</button>
       <div class="look-dots" id="lookDots"></div>
+      <div class="look-lineup" id="lookLineup" aria-label="Line-up of looks — tap one to bring her forward"></div>
     </div>
     <div class="look-panel">
       <h3 id="lookName">Magenta Shot Silk look</h3>
@@ -144,10 +150,26 @@
       <p class="eyebrow">— All sarees, one row</p>
       <h2>Find your <span class="shine">forever saree.</span></h2>
     </div>
-    <p class="head-note"><span id="sareeCount">12</span> silks to begin with.<br>Filter by kind, colour or price.</p>
+    <p class="head-note"><span id="sareeCount">24</span> silks in the demo arc — drag, search, filter, sort.<br>Filter by kind, colour or price.</p>
+  </div>
+  <div class="shop-tools">
+    <label class="search-box">⌕ <input id="sareeSearch" type="search" placeholder="Search sarees — try Ponni or bridal" aria-label="Search sarees"></label>
+    <label class="sort-box">Sort
+      <select id="sareeSort" aria-label="Sort sarees">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </label>
+    <span class="arc-hint">← drag the arc →</span>
   </div>
   <div class="filters" id="filters" aria-label="Saree filters"></div>
-  <div class="saree-grid" id="sareeGrid"></div>
+  <div class="arc-wrap">
+    <button class="arrow-btn arc-nav" id="arcPrev" type="button" aria-label="Previous sarees">←</button>
+    <div class="saree-grid arc" id="sareeGrid"></div>
+    <button class="arrow-btn arc-nav" id="arcNext" type="button" aria-label="Next sarees">→</button>
+  </div>
   <p class="fine center" id="sareeEmpty" hidden>No silk matches that choice yet — try a wider filter.</p>
 </section>
 
@@ -162,7 +184,7 @@
   </div>
   <div class="rack-filters" id="rackFilters"></div>
   <div class="rail" id="rail" aria-label="Clothes rail"></div>
-  <p class="fine center">Demo rail: 12 pieces shown. The full ARUVI rail carries 25.</p>
+  <p class="fine center">Demo rail: 12 pieces shown. The full ARUVI rail carries 25. Tap any piece for front / back / sizes.</p>
 </section>
 
 <!-- 12. Silk, in motion — generated films (prompt 12) -->
@@ -186,6 +208,8 @@
 
 <!-- 13. Bridal collection (prompt 13) -->
 <section id="bridal" class="section bridal">
+  <div class="bridal-glow" id="bridalGlow" aria-hidden="true"></div>
+  <div class="bridal-pillars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="bridal-inner">
     <div class="bridal-copy">
       <p class="eyebrow eyebrow-light">— For the muhurtham, and every vow after</p>
@@ -278,6 +302,10 @@
       <h3 id="playerTitle">Magenta Shot</h3>
       <p id="playerMeta">Lamp room, Kanchipuram</p>
       <div class="player-bar"><i id="playerBarFill"></i></div>
+      <div class="player-controls">
+        <button type="button" id="playerPlay" class="pill pill-white player-play">❚❚ Pause film</button>
+        <button type="button" id="playerSound" class="pill pill-white player-play" aria-pressed="false">🔇 Sound off</button>
+      </div>
       <p class="fine light">Generated film · animated WebP made from an AI image in this workspace. Tap sides for next / previous.</p>
     </figcaption>
     <button class="player-side left" id="playerPrev" type="button" aria-label="Previous film">‹</button>
@@ -306,12 +334,67 @@
   </div>
 </div>
 
+<!-- Ecommerce: quick view -->
+<div id="quickModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Saree quick view">
+  <div class="modal-card quick-card">
+    <button class="circle-btn dark modal-close" id="quickClose" type="button" aria-label="Close quick view">✕</button>
+    <figure class="modal-media arch-frame"><img id="quickImg" src="" alt="Selected saree"></figure>
+    <div class="modal-info">
+      <p class="eyebrow" id="quickKind">Kanjivaram</p>
+      <h3 id="quickName">Saree</h3>
+      <p class="muted" id="quickMeta"></p>
+      <p class="rating" id="quickRating">★★★★★ <span>4.9 · demo reviews</span></p>
+      <p class="fine" id="quickDesc"></p>
+      <p><b>Size / fit</b></p>
+      <div class="sizes" id="quickSizes"></div>
+      <div class="qty-row"><span><b>Qty</b></span>
+        <span class="qty-ctl"><button type="button" id="quickMinus" aria-label="Decrease quantity">−</button><b id="quickQty">1</b><button type="button" id="quickPlus" aria-label="Increase quantity">+</button></span>
+      </div>
+      <p class="bride-price quick-price" id="quickPrice"></p>
+      <div class="row-start">
+        <button class="pill pill-red" id="quickAdd" type="button">Add to bag +</button>
+        <button class="circle-btn dark" id="quickWish" type="button" aria-label="Toggle wishlist">♡</button>
+      </div>
+      <p class="fine">✓ Free shipping in India over ₹999 · ✓ Easy 7-day exchange · Demo store — no real payment</p>
+    </div>
+  </div>
+</div>
+
+<!-- Ecommerce: checkout -->
+<div id="checkoutModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Checkout">
+  <div class="modal-card checkout-card">
+    <button class="circle-btn dark modal-close" id="checkoutClose" type="button" aria-label="Close checkout">✕</button>
+    <form id="checkoutForm" class="checkout-form">
+      <h3>Checkout</h3>
+      <p class="muted">Demo checkout — oru real payment-um nadakadhu.</p>
+      <label>Full name<input required id="coName" autocomplete="name" placeholder="Your name"></label>
+      <label>Phone<input required id="coPhone" type="tel" autocomplete="tel" placeholder="+91 …"></label>
+      <label>Delivery address<textarea required id="coAddr" rows="2" placeholder="House, street, city, PIN"></textarea></label>
+      <label>Payment
+        <select id="coPay"><option>Card (demo)</option><option>UPI (demo)</option><option>Cash on delivery</option></select>
+      </label>
+      <div class="co-summary"><span>Items</span><b id="coItems">0</b></div>
+      <div class="co-summary"><span>Shipping</span><b id="coShip">Free</b></div>
+      <div class="co-summary total"><span>Total</span><b id="coTotal">₹0</b></div>
+      <button class="pill pill-red big" type="submit">Place demo order →</button>
+    </form>
+    <div id="orderSuccess" class="order-success" hidden>
+      <div class="success-seal">✿</div>
+      <h3>Order placed!</h3>
+      <p>Nandri <b id="successName"></b> — unga order <b id="orderId"></b> confirmation ready.</p>
+      <p class="muted" id="successMeta"></p>
+      <button class="pill pill-red" id="successClose" type="button">Continue shopping</button>
+    </div>
+  </div>
+</div>
+
 <!-- 19. One bag for the whole page (prompt 16/19) -->
 <aside id="bagDrawer" class="bag-drawer" aria-label="Shopping bag" hidden>
   <div class="bag-head"><h3>Your bag</h3><button class="circle-btn dark" id="bagClose" type="button" aria-label="Close bag">✕</button></div>
   <ul id="bagItems"></ul>
   <p class="fine" id="bagEmpty">Your bag is empty. Every “Add to bag” on this page lands here.</p>
   <div class="bag-foot">
+    <p class="bag-ship" id="bagShipHint">Add ₹999+ for free shipping</p>
     <p>Subtotal <b id="bagTotal">₹0</b></p>
     <button class="pill pill-red big" id="checkoutBtn" type="button">Checkout</button>
   </div>

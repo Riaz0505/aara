@@ -36,6 +36,30 @@ andha build.** Sections ellame avaroda prompts order-laye panniyachu:
 18. 17 Phones → responsive layouts, moods swipe row, reduced-motion support
 19. 18 Final check → see "Testing" below
 
+## V2 upgrade (user feedback: "romba simple, original maariye pannu")
+
+Prompts-a innoru thadava closely follow panni, screenshot composition-kku
+nerunga upgrade pannen:
+
+- **Hero:** full-screen hanging silk, periya gold headline
+  "Silk / woven / for the / divine." split aayi, naduvula woman
+  photo overlap aagum (screenshot 01 maari), prev/next arrows,
+  8 silk swatches.
+- **Opening:** logo pinnadi red silk **fall aagum** (screenshot 02).
+- **Six moods:** arch open aana **flex-la perusa aagum**, curtain
+  gather aagum.
+- **Try the Look:** naduvula main woman + keezha **line-up row** —
+  oru look-a tap panna ava centre-kku varuva, sides soft/focus-out.
+- **All Sarees = ecommerce arc:** 24 sarees, drag panna arc,
+  centre card perusu/highlight, **search + sort (price/name) +
+  kind/colour/price filters** (illadha combo disable aagum),
+  card-a tap panna **quick-view** (finish options, qty, price).
+- **Bag + checkout:** qty +/-, free-shipping hint/progress,
+  checkout form → demo order id + success screen.
+- **Muse:** cards curve-la rotate/scale aayi pogum.
+- **Reels player:** play/pause + sound toggle (demo note-oda).
+- **Bridal:** lamps lit aana corridor **glow adhigam aagum**.
+
 ## Video gen: naane pannen ✅
 
 Neenga sonneenga — *"neeye video gen panni"* nu. Avaroda original site-la
