@@ -105,7 +105,7 @@ let heroIdx = 0, heroTouched = false;
     heroIdx = i; const s = SILKS[i], hero = $("#home");
     const roll = $("#heroRoll"); roll.classList.remove("go"); void roll.offsetWidth; roll.classList.add("go");
     hero.style.setProperty("--s1", s.c[0]); hero.style.setProperty("--s2", s.c[1]); hero.style.setProperty("--s3", s.c[2]);
-    setTimeout(() => { $("#heroImg").src = s.img; }, 380);
+    setTimeout(() => { const hv = $("#heroImg"); const vids = ["assets/videos/reel-01-magenta.mp4","assets/videos/reel-01-magenta.mp4","assets/videos/reel-05-marigold.mp4","assets/videos/reel-03-teal.mp4","assets/videos/bride.mp4","assets/videos/reel-03-teal.mp4","assets/videos/reel-05-marigold.mp4","assets/videos/reel-04-violet.mp4"]; if (hv.tagName === "VIDEO") { hv.poster = s.img; hv.src = vids[i]; hv.play().catch(()=>{}); } else hv.src = s.img; }, 380);
     $("#heroName").textContent = $("#heroCaption").textContent = s.name;
     $("#heroDesc").textContent = s.desc; $("#heroPrice").textContent = inr(s.price);
     $$(".swatch", wrap).forEach((b,j) => b.classList.toggle("active", j === i));
@@ -136,21 +136,24 @@ const MOODS = [
 ];
 (function moods(){
   const grid = $("#moodsGrid");
+  const MOOD_VID = { "optimized/hero-woman.jpg":"assets/videos/reel-01-magenta.mp4", "optimized/mood-woman.jpg":"assets/videos/reel-05-marigold.mp4", "optimized/look-teal.jpg":"assets/videos/reel-03-teal.mp4", "optimized/bride.jpg":"assets/videos/bride.mp4" };
+  function syncMoodVideos(){ $$(".mood").forEach(x => { const v = x.querySelector("video"); if (!v) return; if (x.classList.contains("open")) v.play().catch(()=>{}); else v.pause(); }); }
   MOODS.forEach(m => {
     const d = document.createElement("div"); d.className = "mood" + (m.open ? " open" : "");
     d.innerHTML = `<div class="mood-arch" role="button" tabindex="0" aria-label="${m.name} curtain">
-        <div class="mood-behind"><img src="${m.img}" alt="Woman wearing ${m.line}"><div class="mood-caption">${m.line}</div></div>
+        <div class="mood-behind"><video muted loop playsinline preload="metadata" poster="${m.img}" src="${MOOD_VID[m.img]||''}" aria-label="Woman wearing ${m.line}"></video><div class="mood-caption">${m.line}</div></div>
         <div class="mood-curtain" style="--c1:${m.c[0]};--c2:${m.c[1]}"><div class="curtain-half left"></div><div class="curtain-half right"></div></div>
       </div><a class="step-inside" href="${m.href}">Step inside →</a><p class="mood-label">${m.name}</p>`;
     const arch = d.querySelector(".mood-arch");
-    const toggle = () => $$(".mood").forEach(x => x !== d && x.classList.remove("open")) || d.classList.toggle("open");
+    const toggle = () => { $$(".mood").forEach(x => x !== d && x.classList.remove("open")); d.classList.toggle("open"); syncMoodVideos(); };
     arch.onclick = e => { if (!e.target.closest(".step-inside")) toggle(); };
     arch.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
     d.querySelector(".step-inside").onclick = e => e.stopPropagation();
     grid.appendChild(d);
   });
+  syncMoodVideos();
   // left alone, open one after another (desktop)
-  if (!reduced) { let k = 3; setInterval(() => { if (matchMedia("(max-width:1020px)").matches) return; k = (k + 1) % MOODS.length; $$(".mood").forEach((x,i) => x.classList.toggle("open", i === k)); }, 7000); }
+  if (!reduced) { let k = 3; setInterval(() => { if (matchMedia("(max-width:1020px)").matches) return; k = (k + 1) % MOODS.length; $$(".mood").forEach((x,i) => x.classList.toggle("open", i === k)); syncMoodVideos(); }, 7000); }
 })();
 
 /* ---------- try the look (prompt 8 / pseudocode 10-11) ---------- */
@@ -361,7 +364,7 @@ let rackCurrent = null, rackSize = null, rackSide = "front";
     rail.innerHTML = "";
     RACK.filter(r => type === "All" || r.type === type).forEach((r, idx) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "rack-item";
-      b.innerHTML = `<span class="hanger"></span><span class="garment" style="display:block;background:linear-gradient(115deg,${r.c[0]},${r.c[1]});animation-delay:${idx * -0.7}s"><span class="gband"></span></span><span class="rack-name" style="display:block">${r.name}</span><span class="rack-price">${inr(r.price)}</span>`;
+      b.innerHTML = `<span class="hanger"></span><span class="garment" style="display:block;background:linear-gradient(115deg,${r.c[0]},${r.c[1]});animation-delay:${idx * -0.7}s"><img src="${r.img}" alt="" loading="lazy"><span class="gband"></span></span><span class="rack-name" style="display:block">${r.name}</span><span class="rack-price">${inr(r.price)}</span>`;
       b.onclick = () => openRack(r);
       rail.appendChild(b);
     });
@@ -406,11 +409,11 @@ let rackCurrent = null, rackSize = null, rackSide = "front";
 
 /* ---------- silk in motion: generated films (prompt 12 / pseudocode 15) ---------- */
 const REELS = [
-  { tag:"REEL 01", dur:"0:16", title:"Magenta Shot", meta:"Studio · magenta on violet", img:"optimized/hero-woman.jpg", film:"assets/reels/reel-01-magenta.webp", kind:"SHOT SILK" },
-  { tag:"REEL 02", dur:"0:18", title:"Ponni Tissue", meta:"Lamp room, Kanchipuram", img:"optimized/silk-hanging.jpg", film:"assets/reels/reel-02-silk.webp", kind:"TISSUE KANJIVARAM" },
-  { tag:"REEL 03", dur:"0:15", title:"Pachai Pattu", meta:"The bride's chamber", img:"optimized/look-teal.jpg", film:"assets/reels/reel-03-teal.webp", kind:"KANJIVARAM SILK" },
-  { tag:"REEL 04", dur:"0:17", title:"Kaali Banarasi", meta:"Studio, Varanasi red", img:"optimized/hero-woman.jpg", film:"assets/reels/reel-04-violet.webp", kind:"BANARASI KATAN" },
-  { tag:"REEL 05", dur:"0:38", title:"Marina Morning", meta:"Mylapore to the sea", img:"optimized/mood-woman.jpg", film:"assets/reels/reel-05-marigold.webp", kind:"HAND-BLOCK COTTON" },
+  { tag:"REEL 01", dur:"0:16", title:"Magenta Shot", meta:"Studio · magenta on violet", img:"optimized/hero-woman.jpg", film:"assets/videos/reel-01-magenta.mp4", kind:"SHOT SILK" },
+  { tag:"REEL 02", dur:"0:18", title:"Ponni Tissue", meta:"Lamp room, Kanchipuram", img:"optimized/silk-hanging.jpg", film:"assets/videos/reel-02-silk.mp4", kind:"TISSUE KANJIVARAM" },
+  { tag:"REEL 03", dur:"0:15", title:"Pachai Pattu", meta:"The bride's chamber", img:"optimized/look-teal.jpg", film:"assets/videos/reel-03-teal.mp4", kind:"KANJIVARAM SILK" },
+  { tag:"REEL 04", dur:"0:17", title:"Kaali Banarasi", meta:"Studio, Varanasi red", img:"optimized/hero-woman.jpg", film:"assets/videos/reel-04-violet.mp4", kind:"BANARASI KATAN" },
+  { tag:"REEL 05", dur:"0:38", title:"Marina Morning", meta:"Mylapore to the sea", img:"optimized/mood-woman.jpg", film:"assets/videos/reel-05-marigold.mp4", kind:"HAND-BLOCK COTTON" },
 ];
 let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn = true, playerSoundOn = false;
 (function reels(){
@@ -418,7 +421,7 @@ let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn
   REELS.forEach((r,i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "reel-card" + (i === reelIdx ? " center" : "");
     b.innerHTML = `<span class="reel-tag">● ${r.tag}</span><span class="reel-dur">${r.dur}</span>
-      <img src="${r.img}" alt="${r.title} film preview" loading="lazy">
+      <video muted loop playsinline preload="metadata" poster="${r.img}" src="${r.film}" aria-label="${r.title} film"></video>
       <span class="play-badge"><i>▶</i></span>
       <span class="reel-overlay"><small>${r.kind}</small><h3>${r.title}</h3><p>${r.meta}</p></span>`;
     b.onclick = () => {
@@ -431,6 +434,7 @@ let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn
     $$(".reel-card", strip).forEach((c,i) => { const d = Math.abs(c.offsetLeft + c.clientWidth/2 - mid); if (d < bd){ bd = d; best = i; } });
     reelIdx = best;
     $$(".reel-card", strip).forEach((c,i) => c.classList.toggle("center", i === best));
+    $$(".reel-card", strip).forEach((c,i) => { const v = c.querySelector("video"); if (!v) return; if (i === best && reelPlaying) v.play().catch(()=>{}); else v.pause(); });
   }
   function goTo(i){
     reelIdx = (i + REELS.length) % REELS.length;
@@ -446,6 +450,7 @@ let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn
     e.currentTarget.textContent = reelPlaying ? "❚❚" : "▶";
     strip.classList.toggle("paused", !reelPlaying);
     $$(".reel-card", strip).forEach(c => c.classList.toggle("paused", !reelPlaying));
+    $$(".reel-card video", strip).forEach(v => { if (reelPlaying) v.play().catch(()=>{}); else v.pause(); });
   };
   let stripVisible = false;
   new IntersectionObserver(es => stripVisible = es[0].isIntersecting).observe(strip);
@@ -454,7 +459,7 @@ let reelIdx = 2, reelPlaying = true, playerTimer = null, playerIdx = 0, playerOn
 })();
 function openPlayer(i){
   playerIdx = i; const r = REELS[i], p = $("#player");
-  $("#playerImg").src = r.film;
+  { const pv = $("#playerImg"); pv.poster = r.img; pv.src = r.film; pv.muted = !playerSoundOn; pv.play().catch(()=>{}); }
   $("#playerTag").textContent = "● " + r.tag + " · " + r.kind;
   $("#playerTitle").textContent = r.title; $("#playerMeta").textContent = r.meta;
   p.hidden = false; document.body.style.overflow = "hidden";
@@ -462,17 +467,19 @@ function openPlayer(i){
   let pct = 0; clearInterval(playerTimer);
   playerTimer = setInterval(() => { if (!playerOn) return; pct = (pct + 1) % 101; $("#playerBarFill").style.width = pct + "%"; }, 120);
 }
-function closePlayer(){ const p = $("#player"); p.hidden = true; document.body.style.overflow = ""; clearInterval(playerTimer); $("#playerImg").src = ""; }
+function closePlayer(){ const p = $("#player"); p.hidden = true; document.body.style.overflow = ""; clearInterval(playerTimer); const pv = $("#playerImg"); pv.pause(); pv.removeAttribute("src"); pv.load(); }
 $("#playerPlay").onclick = e => {
   playerOn = !playerOn;
-  $("#playerImg").src = playerOn ? REELS[playerIdx].film : REELS[playerIdx].img;
+  const pv = $("#playerImg");
+  if (playerOn) pv.play().catch(()=>{}); else pv.pause();
   e.currentTarget.textContent = playerOn ? "❚❚ Pause film" : "▶ Play film";
 };
 $("#playerSound").onclick = e => {
   playerSoundOn = !playerSoundOn;
   e.currentTarget.setAttribute("aria-pressed", playerSoundOn);
   e.currentTarget.textContent = playerSoundOn ? "🔊 Sound on" : "🔇 Sound off";
-  toast(playerSoundOn ? "Demo film: audio is simulated (animated WebP has no sound track)" : "Sound off");
+  $("#playerImg").muted = !playerSoundOn;
+  toast(playerSoundOn ? "Sound on — generated tanpura-style music track" : "Sound off (muted)");
 };
 $("#playerClose").onclick = closePlayer;
 $("#playerNext").onclick = () => openPlayer((playerIdx + 1) % REELS.length);

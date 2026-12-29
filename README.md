@@ -27,7 +27,7 @@ Static only (HTML/CSS/JS, no build step) — deploy direct to Vercel.
 ## Assets generated in this workspace
 
 - `assets/*.jpg` — 5 AI-generated saree photos
-- `assets/reels/*.webp` — 5 generated motion films made from those photos
+- `assets/videos/*.mp4` — 6 generated MP4 motion films (with music) made from those photos
 - `optimized/*.jpg` — resized versions used by the page
 
 ARUVI is a demo brand; names/prices/history made up for this build.

@@ -68,7 +68,7 @@ Neenga sonneenga — *"neeye video gen panni"* nu. Avaroda original site-la
 1. **5 images naane generate pannen** (`assets/`: hero-woman, mood-woman,
    bride, look-teal, silk-hanging) — inga workspace-laye.
 2. **Adha vachu 5 motion films generate pannen** — Ken Burns zoom/pan frames
-   eduthu **animated WebP files** (`assets/reels/reel-01…05.webp`, ~5 sec loop).
+   eduthu **MP4 files** (`assets/videos/reel-01…05.mp4` + `bride.mp4`, 6 sec loop).
    Idhu real camera shoot illa, AI-image-la irundhu uruvaana film file.
 3. Website-la strip cards still image + CSS Ken Burns preview; **centre
    reel-a tap panna generated film full-screen player-la open aagum**
@@ -76,7 +76,7 @@ Neenga sonneenga — *"neeye video gen panni"* nu. Avaroda original site-la
    chinna silent copies in strip, full film open pannumbodhu mattum load.
 
 > Note: inha environment-la ffmpeg/video-generation model illa, adhaan
-> animated WebP use pannen. Real `.mp4` shoot/generation venum-na,
+> MP4 use pannen. Real `.mp4` shoot/generation venum-na,
 > adha separate budget/service venum — site code player-ku
 > `<img>` iruka edathula `<video>` pothum, design maaraadhu.
 
@@ -88,6 +88,22 @@ Neenga sonneenga — *"neeye video gen panni"* nu. Avaroda original site-la
 - Full WebGL cloth physics, real cut-outs, real model videos = **source/assets
   private**, adhanala recreate panna mudiyaadhu. Design & interaction dhaan
   prompts-la irundhu follow panni build pannen.
+
+## V3 upgrade (user feedback: "avan video ellam pottaan, nee yen podala?")
+
+Ippo **real MP4 videos** page ellam idathulayum:
+
+- **Hero:** woman photo-ku badhila looping MP4 film (silk maathuna video-um maara pogum).
+- **Six Moods:** curtain open aana pinnadi **video play aagum**; close aana pause.
+- **Reels strip:** ellam cards-um `<video>`; **centre card mattum play**, mathadhu pause (prompt 12 rule).
+- **Bridal:** bride photo-ku badhila temple film.
+- **Player:** full-screen `<video controls>` + play/pause + **real sound toggle** — ovvoru MP4-layum generated music track (tanpura drone + pentatonic plucks, ffmpeg AAC mux).
+- **Rack:** flat gradient rectangles-ku badhila **real product photos** hanger-la.
+- **Phone moods:** <=1020px-la swipe row (1 arch centre), preview pane-layum cut aagadhu.
+
+Videos generate panna method: AI still → PIL Ken Burns frames (144 frames,
+6s @24fps) → ffmpeg libx264 MP4 + synthesized WAV music → AAC mux.
+Inha environment-la system ffmpeg illadhadhala `imageio-ffmpeg` pip package use pannen.
 
 ## Testing panna (naane check pannen)
 
