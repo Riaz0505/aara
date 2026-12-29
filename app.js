@@ -4,8 +4,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const inr = n => "₹" + n.toLocaleString("en-IN");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const EMBED = new URLSearchParams(location.search).get("embed");
-if (EMBED) document.body.classList.add("embed-mode");
 
 /* ---------- toast + bag + wishlist ---------- */
 let toastTimer;
@@ -660,12 +658,5 @@ addEventListener("keydown", e => {
   if (e.key === "Escape"){ closePlayer(); $("#rackModal").hidden = true; $("#bagDrawer").hidden = true; $("#quickModal").hidden = true; $("#checkoutModal").hidden = true; }
   if (!$("#player").hidden){ if (e.key === "ArrowRight") $("#playerNext").click(); if (e.key === "ArrowLeft") $("#playerPrev").click(); }
 });
-/* devices showcase: load the real site inside Desktop + Mobile frames */
-if (!EMBED) {
-  const base = location.pathname;
-  const fd = $("#frameDesktop"), fm = $("#frameMobile");
-  if (fd) fd.src = base + "?embed=desktop";
-  if (fm) fm.src = base + "?embed=mobile";
-}
 renderBag();
 
