@@ -176,6 +176,16 @@ Promo GIF/MP4 remain as repo assets only, not shown on the site.
   **wavy stitched thread** that draws itself across the screen; logo plaque
   flies up/fades as the silk leaves, smoother exit.
 
+## V9 white-screen fix + real zari border (user preview showed only white)
+
+- Server restarted fresh (new preview process); page verified loads with
+  **zero JS errors** in a jsdom run (all sections build: 6 moods, 24 sarees,
+  5 reels, 12 rack items, 7 lamps, loom + look pieces).
+- **Opening failsafe:** CSS auto-hides the opening overlay after 4.2s even
+  if JS were blocked — the page can never trap on a white opening screen.
+- **Real gold zari border texture** generated (`assets/silk/zari-border.jpg`)
+  now used for the hero bottom border + loom border band instead of CSS stripes.
+
 ## Testing panna (naane check pannen)
 
 - `node --check app.js` ✔ syntax ok
